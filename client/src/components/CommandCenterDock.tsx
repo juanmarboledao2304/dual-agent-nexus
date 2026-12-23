@@ -52,7 +52,7 @@ const CLAUDE_MODELS = [
 const ANTIGRAVITY_MODELS = [
   { id: "gemini-4-carbon", label: "Gemini 4 Carbon (Flagship Reasoning · Graphite)" },
   { id: "gemini-4-neon-high", label: "Gemini 4 Neon High (Deep Reasoning · Violet)" },
-  { id: "gemini-3-flow", label: "Gemini 3 Flow (Standard Agentic Flow · Sapphire)" },
+  { id: "gemini-helium-medium", label: "Gemini Helium Medium (Everyday Work · Sapphire)" },
   { id: "gemini-helium-high", label: "Gemini Helium High (Fan-Out · Emerald)" },
 ];
 
@@ -77,14 +77,14 @@ const CASCADE_MODELS = [
 
 const DUAL_MODELS = [
   { id: "claude-opus-5-6", label: "Dual Heavy: Claude Opus 5.6 + Gemini 4 Carbon" },
-  { id: "claude-sonnet-5-6", label: "Dual Standard: Claude Sonnet 5.6 + Gemini 3 Flow" },
+  { id: "claude-sonnet-5-6", label: "Dual Standard: Claude Sonnet 5.6 + Gemini Helium" },
   { id: "claude-haiku-5-5", label: "Dual Fast: Claude Haiku 5.5 + Gemini Helium" },
 ];
 
 /** Model each engine starts on when selected. */
 const DEFAULT_MODEL: Record<TargetEngine, string> = {
   claude: "claude-sonnet-5-6",
-  antigravity: "gemini-3-flow",
+  antigravity: "gemini-helium-medium",
   cascade: "claude-opus-5-5-high",
   fanout: "claude-opus-5-5-high",
   dual: "claude-opus-5-6",

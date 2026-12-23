@@ -542,7 +542,7 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PreToolUse", {
       session_id: agySessionId,
       provider: "antigravity",
-      model: "gemini-3-flow",
+      model: "gemini-4-neon-medium",
       effort: "medium",
       tool_name: "invoke_subagent",
       tool_input: {
@@ -552,7 +552,7 @@ router.post("/swarm", (req, res) => {
             TypeName: "self",
             Role: "Code: Standard Flow Executor",
             Prompt: "Wire liveTranscriptWatcher.js and DualQuotaHeader telemetry counters",
-            Model: "gemini-3-flow",
+            Model: "gemini-4-neon-medium",
             Effort: "medium",
           },
         ],
@@ -912,7 +912,7 @@ router.post("/swarm", (req, res) => {
       session_id: agySessionId,
       agent_id: agyFlowId,
       provider: "antigravity",
-      model: "gemini-3-flow",
+      model: "gemini-4-neon-medium",
       effort: "medium",
     });
 

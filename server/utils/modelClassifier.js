@@ -943,6 +943,19 @@ function parseAgyBridgeCommand(commandStr = "") {
   };
 }
 
+/**
+ * Resolve the model an Antigravity subagent runs on. `invoke_subagent` sends either a full model
+ * id, which is kept, or a short tier name ("pro", "flash") or nothing, which map to the current
+ * Gemini heavy and fan-out models.
+ * @param {string|null|undefined} requested Value of the subagent's `Model` field.
+ * @returns {string} Model id.
+ */
+function resolveSubagentModel(requested) {
+  const model = String(requested || "").trim();
+  if (model.includes("-")) return model;
+  return model.toLowerCase() === "pro" ? "gemini-4-carbon-high" : "gemini-helium-high";
+}
+
 module.exports = {
   CONTEXT_WINDOWS,
   DEFAULT_CASCADE_MODELS,
@@ -950,6 +963,7 @@ module.exports = {
   resolveQuotaPool,
   normalizeEffortValue,
   normalizeSubagentRole,
+  resolveSubagentModel,
   classifyModelAndEffort,
   formatModelShortName,
   mapTelemetryStatus,

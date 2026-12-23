@@ -34,6 +34,7 @@ const {
   computeContextMetrics,
   normalizeProvider,
   normalizeSubagentRole,
+  resolveSubagentModel,
   extractDigestBlock,
   extractGitCheckpoints,
   parseAgyBridgeCommand,
@@ -1816,7 +1817,7 @@ const processEvent = db.transaction((hookType, data, origin = null) => {
         });
         const subClassified = classifyModelAndEffort({
           provider: "antigravity",
-          model: sub.Model === "pro" ? "gemini-3-pro" : "gemini-3.8-flash-high",
+          model: resolveSubagentModel(sub.Model || sub.model),
           effort: "high",
           subagentRole: subRole,
           isSubagent: true,

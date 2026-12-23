@@ -19,6 +19,7 @@ process.env.DASHBOARD_DB_PATH = path.join(TMP, "dashboard.db");
 process.env.CLAUDE_HOME = path.join(TMP, "claude");
 
 const { db } = require("../db");
+const { resolveSubagentModel } = require("../utils/modelClassifier");
 const simulateRouter = require("../controllers/simulateController");
 const { clearSimulatedExhaustion } = require("../watchers/cascadeCacheWatcher");
 
@@ -169,6 +170,17 @@ describe("POST /api/simulate/swarm lifecycle", () => {
     const { cascade } = simulateRouter.getDualQuotaTelemetry();
     assert.equal(cascade.digest_count - baseline.digests, 1);
     assert.equal(cascade.tokens_offloaded - baseline.tokens, 45200);
+  });
+
+  it("labels Antigravity subagents with the model they were asked to use", () => {
+    assert.equal(resolveSubagentModel("gemini-4-neon-medium"), "gemini-4-neon-medium");
+    assert.equal(resolveSubagentModel("pro"), "gemini-4-carbon-high");
+    assert.equal(resolveSubagentModel("flash"), "gemini-helium-high");
+    assert.equal(resolveSubagentModel(undefined), "gemini-helium-high");
+    const stale = db
+      .prepare("SELECT COUNT(*) AS n FROM agents WHERE metadata LIKE '%3.8-flash%'")
+      .get();
+    assert.equal(stale.n, 0);
   });
 
   it("runs every step without a statement error", () => {
