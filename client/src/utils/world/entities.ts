@@ -123,7 +123,7 @@ export function liveEntitiesFrom(
         id: agent.id,
         source: "live",
         name: agent.name || agent.id.slice(0, 8),
-        variant: resolveSpriteVariant(theme.provider, theme.tier),
+        variant: resolveSpriteVariant(theme.provider, theme.tier, agent.model || session?.model),
         zone: zoneId,
         x: spawn.x,
         y: spawn.y,

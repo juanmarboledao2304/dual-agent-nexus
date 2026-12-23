@@ -186,6 +186,8 @@ Work pours from pool 1 to pool 3; Claude Direct is the pool to protect. Cooldown
 
 Every model has its own 8-bit character, and badges read the version from the model id.
 
+![The 8-bit character of each current model](./docs/screenshots/roster.png)
+
 | Family | Current models |
 | --- | --- |
 | **Claude** (direct) | Fable 5.2, Mythos 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5 |

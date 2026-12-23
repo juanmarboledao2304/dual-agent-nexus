@@ -185,6 +185,16 @@ describe("live entities", () => {
     expect(again.map((e) => [e.tx, e.ty])).toEqual(first.map((e) => [e.tx, e.ty]));
   });
 
+  it("draws each agent with the character of its own model", () => {
+    const variantOf = (over: Partial<Agent>) =>
+      liveEntitiesFrom([agent(over)], new Map(), new Map())[0]!.variant;
+    expect(variantOf({ model: "claude-fable-5-2" })).toBe("claude-fable");
+    expect(variantOf({ provider: "codex", model: "gpt-6.1-terra" })).toBe("codex-terra");
+    expect(variantOf({ provider: "antigravity", model: "gemini-4-neon-medium" })).toBe(
+      "gemini-neon"
+    );
+  });
+
   it("walks late arrivals in from the room door", () => {
     const first = liveEntitiesFrom([agent({ id: "a" })], new Map(), new Map());
     const prev = new Map(first.map((e) => [e.id, e]));

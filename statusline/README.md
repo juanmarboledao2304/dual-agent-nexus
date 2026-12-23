@@ -37,7 +37,7 @@ Cost color thresholds:
 `statusline/nexus-statusline.js` is a Node alternative that also feeds DualAgent Nexus your real Claude subscription limits. Claude Code passes `rate_limits` (`five_hour` and `seven_day`, each with `used_percentage` and `resets_at`) only to the statusline command; the script forwards it to `POST /api/quota/claude-limits` (same port discovery and `CCAM_HOOK_TOKEN` as the hook handler) and prints one line:
 
 ```text
-Opus 5.5 · ctx 12% · 5h 37% (2h 05m) · 7d 61%
+Opus 5.6 · ctx 12% · 5h 37% (2h 05m) · 7d 61%
 ```
 
 Install it in `~/.claude/settings.json` (use your checkout path):
