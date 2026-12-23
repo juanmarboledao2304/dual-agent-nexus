@@ -4,8 +4,8 @@
     "agyGemini": "Antigravity Gemini",
     "claudeDirect": "Claude Direct",
     "models": {
-      "agyClaude": "Opus 5.5, Sonnet 5.5, GPT-OSS",
-      "agyGemini": "Gemini 4 Carbon, Argon, Hydrogen",
+      "agyClaude": "Opus 5.5, Sonnet 5.5",
+      "agyGemini": "Gemini 4 Carbon, Neon, Helium",
       "claudeDirect": "Conductor và khám phá với Haiku"
     }
   },
@@ -48,7 +48,7 @@
     "sessionTokens": "Token phiên",
     "flowCredits": "Tín dụng Flow",
     "bandwidth": "Băng thông ngữ cảnh",
-    "modelMix": "Tỉ lệ Hydrogen : Pro",
+    "modelMix": "Tỉ lệ Helium : Pro",
     "waterfall": "Thác nước",
     "waterfallHint": "Công việc đổ từ nhóm 1 sang nhóm 3. Cần bảo vệ Claude Direct.",
     "digest": "Đã giữ lại khỏi Claude Direct:",

@@ -123,7 +123,7 @@ function runSimulatedCliFallback(dispatchEntry, prompt) {
   const digestOutput = [
     "===DIGEST===",
     `- Task Completed: ${prompt.slice(0, 72)}`,
-    `- Pool Waterfall: Pool 1 (AGY-Claude Opus 5.5 High) -> Pool 2 (AGY-Gemini 4 Hydrogen High)`,
+    `- Pool Waterfall: Pool 1 (AGY-Claude Opus 5.5 High) -> Pool 2 (AGY-Gemini Helium High)`,
     `- Fan-Out Units: ${isFanOut ? "3 specialist subagents (Unit 1, Unit 2, Unit 3)" : "Direct waterfall execution"}`,
     `- Git Checkpoints: ${isFanOut ? "3 commits verified cleanly" : "1 checkpoint commit verified"}`,
     `- Offloaded Verbose Trace: ~${isFanOut ? "38,400" : "19,200"} raw tokens compressed into 6-line digest`,
@@ -245,14 +245,14 @@ function runSimulatedCliFallback(dispatchEntry, prompt) {
             {
               delay: 1400,
               tool: "invoke_subagent",
-              msg: `[agy:${model}] Spawning Gemini 4 Hydrogen fast exploration subagent for "${prompt.slice(0, 48)}"`,
+              msg: `[agy:${model}] Spawning Gemini Helium fast exploration subagent for "${prompt.slice(0, 48)}"`,
               inTok: 4200,
               outTok: 890,
               subagent: {
                 TypeName: "research",
                 Role: "Explore",
                 Prompt: `Fast context scan for: ${prompt.slice(0, 80)}`,
-                Model: "gemini-4-hydrogen",
+                Model: "gemini-helium",
                 Effort: "low",
               },
             },
@@ -283,14 +283,14 @@ function runSimulatedCliFallback(dispatchEntry, prompt) {
             {
               delay: 1500,
               tool: "Task",
-              msg: `[claude:${model}] Dispatching Haiku 4.5 Explore subagent for "${prompt.slice(0, 48)}"`,
+              msg: `[claude:${model}] Dispatching Haiku 5.5 Explore subagent for "${prompt.slice(0, 48)}"`,
               inTok: 5600,
               outTok: 1120,
               subagent: {
                 description: "Explore codebase structure",
                 subagent_type: "Explore",
                 prompt: `Explore files related to: ${prompt.slice(0, 80)}`,
-                model: "claude-haiku-4-5",
+                model: "claude-haiku-5-5",
                 effort: "low",
               },
             },
@@ -865,7 +865,7 @@ router.post("/", (req, res) => {
     const dispatched = spawnSingleProvider({
       provider: "claude",
       prompt: cleanPrompt,
-      model: claudeModel || "claude-opus-4-6",
+      model: claudeModel || "claude-opus-5-6",
       effort,
       cwd,
       mode: "fanout",
@@ -886,7 +886,7 @@ router.post("/", (req, res) => {
         claudeModel ||
         (model && !model.includes("gemini") && !model.includes("argon")
           ? model
-          : "claude-opus-4-6"),
+          : "claude-opus-5-6"),
       effort,
       cwd,
     });
@@ -897,7 +897,7 @@ router.post("/", (req, res) => {
         antigravityModel ||
         (model && (model.includes("gemini") || model.includes("argon") || model.includes("flash"))
           ? model
-          : "gemini-4-argon"),
+          : "gemini-4-carbon"),
       effort,
       cwd,
     });
@@ -922,10 +922,10 @@ router.post("/", (req, res) => {
     model:
       model ||
       (singleProvider === "antigravity"
-        ? "gemini-4-argon"
+        ? "gemini-4-carbon"
         : singleProvider === "agy-claude"
           ? "claude-opus-5-5-high"
-          : "claude-sonnet-4-6"),
+          : "claude-sonnet-5-6"),
     effort,
     cwd,
   });

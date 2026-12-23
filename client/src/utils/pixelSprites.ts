@@ -1,12 +1,12 @@
 /**
  * @file pixelSprites.ts
  * @description Deterministic 8-bit sprite data for the DualAgent Nexus PixelAvatar engine.
- * Every agent resolves to one of twelve 16x16 character sprites drawn from its quota pool and
+ * Every agent resolves to one of seventeen 16x16 character sprites drawn from its quota pool and
  * model tier: Pool 3 Claude Direct (warm spectrum, including Claude Fable 5.2 and Claude
  * Mythos 5.2), Pool 1 AGY-Claude (hybrid spectrum with Antigravity orbital frame accents),
- * and Pool 2 AGY-Gemini (cool spectrum with a dual-core chest, including flagship Gemini 4
- * Carbon). Sprites are plain character
- * maps so they stay reviewable as text and render as run-length-merged SVG rects under
+ * Pool 2 AGY-Gemini (cool spectrum with a dual-core chest, including flagship Gemini 4 Carbon),
+ * and OpenAI Codex (GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna). Sprites are plain
+ * character maps so they stay reviewable as text and render as run-length-merged SVG rects under
  * `shape-rendering="crispEdges"`. Also maps an agent's lifecycle and current tool to an avatar
  * state and a short geometric status badge.
  * @author Juan Manuel Arboleda Orozco (github.com/juanmarboledao2304)
@@ -17,7 +17,7 @@ import type { ModelTier, ThermalProvider } from "./agentTheme";
 /** Side length of every sprite grid, in pixels. */
 export const SPRITE_GRID = 16;
 
-/** The twelve character sprites, one per pool and tier. */
+/** The seventeen character sprites. */
 export type SpriteVariant =
   | "claude-opus"
   | "claude-sonnet"
@@ -30,10 +30,15 @@ export type SpriteVariant =
   | "gemini-argon"
   | "gemini-neon"
   | "gemini-pro"
-  | "gemini-flash";
+  | "gemini-flash"
+  | "gemini-helium"
+  | "codex-astra"
+  | "codex-sol"
+  | "codex-terra"
+  | "codex-luna";
 
 /** Quota pool a sprite belongs to. */
-export type SpritePool = "agy-claude" | "agy-gemini" | "claude-direct";
+export type SpritePool = "agy-claude" | "agy-gemini" | "claude-direct" | "codex";
 
 /** Animation and badge state an avatar renders in. */
 export type PixelAvatarState =
@@ -272,6 +277,104 @@ const SPRITE_ROWS: Record<SpriteVariant, readonly string[]> = {
     EMPTY,
     EMPTY,
   ],
+  // Pool 2 light default: Gemini Helium (2026-12-18, Hydrogen's successor). A sky-blue helium
+  // balloon with a glossy highlight, floating on a string above its shadow.
+  "gemini-helium": [
+    ".....LLLLLL.....",
+    "...LLLLBBBBBB...",
+    "..LLAABBBBBBBB..",
+    "..LAABBBBBBBBB..",
+    "..LABEBBBBEBBB..",
+    "..BBBEBBBBEBBB..",
+    "..BBBBBCCBBBBD..",
+    "...BBBCCCCBBD...",
+    "....BBBCCBBD....",
+    ".....DBBBBD.....",
+    ".......DD.......",
+    "......DDDD......",
+    ".......R........",
+    "........R.......",
+    ".......R........",
+    "......SSSS......",
+  ],
+  // Codex heavy: GPT-6.3 Astra. Midnight-green chassis under a radiant four-point star, with
+  // a star core and starlit shoulders. OpenAI's flagship.
+  "codex-astra": [
+    ".......AA.......",
+    "..C....AA....C..",
+    ".....AAAAAA.....",
+    ".......AA.......",
+    "...LLLLLLLLLL...",
+    "...BBBBBBBBBB...",
+    "...BEEBBBBEEB...",
+    "...BCEBBBBCEB...",
+    "ABBBBBBAABBBBBBA",
+    "...BBBAAAABBB...",
+    "...BBBBAABBBB...",
+    "...DDDDDDDDDD...",
+    "...D.D....D.D...",
+    "...D.D....D.D...",
+    "....SSSSSSSS....",
+    EMPTY,
+  ],
+  // Codex standard: GPT-6.2 Sol. Round solar face ringed by eight rays.
+  "codex-sol": [
+    ".......AA.......",
+    "..A....AA....A..",
+    "...A........A...",
+    ".....LLLLLL.....",
+    "....LBBBBBBL....",
+    "...BBBBBBBBBB...",
+    ".A.BBEBBBBEBB.A.",
+    "AA.BBEBBBBEBB.AA",
+    ".A.BBBBBBBBBB.A.",
+    "...BBBCCCCBBB...",
+    "....DBBBBBBD....",
+    "..A..DDDDDD..A..",
+    ".A...D....D...A.",
+    ".....D....D.....",
+    "....SSSSSSSS....",
+    EMPTY,
+  ],
+  // Codex standard: GPT-6.1 Terra. Stocky earthen chassis with a sprouting leaf and
+  // continent patches.
+  "codex-terra": [
+    EMPTY,
+    "......AA..AA....",
+    ".....AAAAAAA....",
+    ".......CAA......",
+    ".......C........",
+    "..LLLLLLLLLLLL..",
+    "..BAABBBBBBAAB..",
+    "..BABEBBBBEBAB..",
+    "..BBBEBBBBEBBB..",
+    ".BBBBBBBBBBBBBB.",
+    ".BBAAABBBBAABBB.",
+    "..BBAABBBAAABB..",
+    "..DDDDDDDDDDDD..",
+    "..DDD......DDD..",
+    "...SSSSSSSSSS...",
+    EMPTY,
+  ],
+  // Codex light: GPT-6 Luna. Small silver scout carrying a crescent moon.
+  "codex-luna": [
+    EMPTY,
+    "......AAA.......",
+    ".....AAA........",
+    ".....AA.........",
+    ".....AAA..A.....",
+    "......AAAAA.....",
+    ".......AAA......",
+    "....LLLLLLLL....",
+    "....BBBBBBBB....",
+    "....BEBBBBEB....",
+    "..BBBBBBBBBBBB..",
+    "....BBDBBBBB....",
+    "....DDDDDDDD....",
+    "....D.D..D.D....",
+    ".....SSSSSS.....",
+    EMPTY,
+  ],
   // Claude Fable 5.2: Radiant amber chassis with tall, spiky, upswept golden hair and subtle glowing aura.
   "claude-fable": [
     "....R..AA..R....",
@@ -320,7 +423,7 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
     variant: "claude-opus",
     pool: "claude-direct",
     tier: "heavy",
-    label: "Opus Conductor",
+    label: "Claude Opus 5.6",
     poolLabel: "POOL 3 • CLAUDE DIRECT",
     primaryHex: "#ef4444",
     palette: { B: "#ef4444", D: "#991b1b", L: "#f87171", E: "#1c0a0a", A: "#fbbf24", S: SHADOW },
@@ -330,7 +433,7 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
     variant: "claude-sonnet",
     pool: "claude-direct",
     tier: "standard",
-    label: "Sonnet Engineer",
+    label: "Claude Sonnet 5.6",
     poolLabel: "POOL 3 • CLAUDE DIRECT",
     primaryHex: "#f97316",
     palette: {
@@ -348,7 +451,7 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
     variant: "claude-haiku",
     pool: "claude-direct",
     tier: "light",
-    label: "Haiku Scout",
+    label: "Claude Haiku 5.5",
     poolLabel: "POOL 3 • CLAUDE DIRECT",
     primaryHex: "#eab308",
     palette: { B: "#eab308", D: "#854d0e", L: "#facc15", E: "#1a1405", A: "#fef08a", S: SHADOW },
@@ -358,7 +461,7 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
     variant: "agy-opus",
     pool: "agy-claude",
     tier: "heavy",
-    label: "Opus 5.5 Thinking",
+    label: "Opus 5.5 (Antigravity)",
     poolLabel: "POOL 1 • AGY-CLAUDE",
     primaryHex: "#d946ef",
     palette: {
@@ -376,7 +479,7 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
     variant: "agy-sonnet",
     pool: "agy-claude",
     tier: "standard",
-    label: "Sonnet 5.5 / GPT-OSS",
+    label: "Sonnet 5.5 (Antigravity)",
     poolLabel: "POOL 1 • AGY-CLAUDE",
     primaryHex: "#6366f1",
     palette: {
@@ -457,6 +560,96 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
     palette: { B: "#10b981", D: "#065f46", L: "#34d399", E: "#03140e", C: "#a7f3d0", S: SHADOW },
     rows: SPRITE_ROWS["gemini-flash"],
   },
+  "gemini-helium": {
+    variant: "gemini-helium",
+    pool: "agy-gemini",
+    tier: "light",
+    label: "Gemini Helium",
+    poolLabel: "POOL 2 • AGY-GEMINI",
+    primaryHex: "#38bdf8",
+    palette: {
+      B: "#38bdf8",
+      D: "#0369a1",
+      L: "#7dd3fc",
+      E: "#04192b",
+      C: "#e0f2fe",
+      A: "#f0f9ff",
+      R: "#94a3b8",
+      S: SHADOW,
+    },
+    rows: SPRITE_ROWS["gemini-helium"],
+  },
+  "codex-astra": {
+    variant: "codex-astra",
+    pool: "codex",
+    tier: "heavy",
+    label: "GPT-6.3 Astra",
+    poolLabel: "CODEX • OPENAI",
+    primaryHex: "#0f766e",
+    palette: {
+      B: "#0f766e",
+      D: "#134e4a",
+      L: "#2dd4bf",
+      E: "#021514",
+      A: "#fef9c3",
+      C: "#99f6e4",
+      S: SHADOW,
+    },
+    rows: SPRITE_ROWS["codex-astra"],
+  },
+  "codex-sol": {
+    variant: "codex-sol",
+    pool: "codex",
+    tier: "standard",
+    label: "GPT-6.2 Sol",
+    poolLabel: "CODEX • OPENAI",
+    primaryHex: "#a3e635",
+    palette: {
+      B: "#a3e635",
+      D: "#4d7c0f",
+      L: "#d9f99d",
+      E: "#1a2e05",
+      A: "#fde047",
+      C: "#3f6212",
+      S: SHADOW,
+    },
+    rows: SPRITE_ROWS["codex-sol"],
+  },
+  "codex-terra": {
+    variant: "codex-terra",
+    pool: "codex",
+    tier: "standard",
+    label: "GPT-6.1 Terra",
+    poolLabel: "CODEX • OPENAI",
+    primaryHex: "#a16207",
+    palette: {
+      B: "#a16207",
+      D: "#713f12",
+      L: "#ca8a04",
+      E: "#1c1003",
+      A: "#4ade80",
+      C: "#15803d",
+      S: SHADOW,
+    },
+    rows: SPRITE_ROWS["codex-terra"],
+  },
+  "codex-luna": {
+    variant: "codex-luna",
+    pool: "codex",
+    tier: "light",
+    label: "GPT-6 Luna",
+    poolLabel: "CODEX • OPENAI",
+    primaryHex: "#cbd5e1",
+    palette: {
+      B: "#cbd5e1",
+      D: "#64748b",
+      L: "#f1f5f9",
+      E: "#0f172a",
+      A: "#bbf7d0",
+      S: SHADOW,
+    },
+    rows: SPRITE_ROWS["codex-luna"],
+  },
   "claude-fable": {
     variant: "claude-fable",
     pool: "claude-direct",
@@ -495,7 +688,7 @@ export const SPRITE_DEFINITIONS: Record<SpriteVariant, SpriteDefinition> = {
   },
 };
 
-/** Sprite variants in legend order: Flagship, Pool 1, Pool 2, Pool 3; heavy to light. */
+/** Sprite variants in legend order: Flagship, Pool 1, Pool 2, Pool 3, Codex; heavy to light. */
 export const SPRITE_VARIANT_ORDER: readonly SpriteVariant[] = [
   "claude-fable",
   "claude-mythos",
@@ -505,10 +698,15 @@ export const SPRITE_VARIANT_ORDER: readonly SpriteVariant[] = [
   "gemini-argon",
   "gemini-neon",
   "gemini-pro",
+  "gemini-helium",
   "gemini-flash",
   "claude-opus",
   "claude-sonnet",
   "claude-haiku",
+  "codex-astra",
+  "codex-sol",
+  "codex-terra",
+  "codex-luna",
 ];
 
 const spriteRectCache = new Map<SpriteVariant, SpriteRect[]>();
@@ -546,7 +744,8 @@ export function buildSpriteRects(variant: SpriteVariant): SpriteRect[] {
  * Pick the sprite for an agent from its resolved thermal provider, model tier, and optional model ID.
  * Flagship models Claude Fable 5.2, Claude Mythos 5.2, and Gemini 4 Carbon resolve to their
  * dedicated sprites.
- * Codex and Cursor rows (outside the three operational pools) fall back to the Claude Direct sprites.
+ * Codex rows resolve by model name (Astra, Sol, Terra, Luna), then by tier. Cursor rows fall back to
+ * the Claude Direct sprites.
  *
  * @param provider - Thermal provider from `getAgentThermalTheme`.
  * @param tier - Model tier from `getAgentThermalTheme`.
@@ -567,9 +766,19 @@ export function resolveSpriteVariant(
   if (provider === "antigravity" || provider === "agy-gemini") {
     if (m.includes("argon")) return "gemini-argon";
     if (m.includes("neon")) return "gemini-neon";
-    if (tier === "heavy") return "gemini-argon";
-    if (tier === "light") return "gemini-flash";
+    if (m.includes("hydrogen") || m.includes("flash")) return "gemini-flash";
+    if (tier === "heavy") return "gemini-carbon";
+    if (tier === "light") return "gemini-helium";
     return "gemini-pro";
+  }
+  if (provider === "codex") {
+    if (m.includes("astra")) return "codex-astra";
+    if (m.includes("terra")) return "codex-terra";
+    if (m.includes("luna")) return "codex-luna";
+    if (m.includes("sol")) return "codex-sol";
+    if (tier === "heavy") return "codex-astra";
+    if (tier === "light") return "codex-luna";
+    return "codex-sol";
   }
   if (tier === "heavy") return "claude-opus";
   if (tier === "light") return "claude-haiku";

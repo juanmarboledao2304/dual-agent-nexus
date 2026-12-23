@@ -290,23 +290,23 @@ const CLAUDE_FALLBACK_MODELS = [
   },
   {
     id: "opus",
-    label: "Opus 5 (1M context)",
-    hint: "Best for everyday, complex tasks · $5/$25 per Mtok",
+    label: "Opus 5.6 (1M context)",
+    hint: "Best for everyday, complex tasks · $4/$20 per Mtok",
   },
   {
     id: "fable",
-    label: "Fable 5",
+    label: "Fable 5.2",
     hint: "Most capable for your hardest and longest-running tasks",
   },
   {
     id: "sonnet",
-    label: "Sonnet 5",
-    hint: "Efficient for routine tasks · $3/$15 per Mtok",
+    label: "Sonnet 5.6",
+    hint: "Efficient for routine tasks · $2/$10 per Mtok",
   },
   {
     id: "haiku",
-    label: "Haiku 4.5",
-    hint: "Fastest for quick answers · $1/$5 per Mtok",
+    label: "Haiku 5.5",
+    hint: "Fastest for quick answers · from $0.10/$0.50 per Mtok",
   },
 ];
 

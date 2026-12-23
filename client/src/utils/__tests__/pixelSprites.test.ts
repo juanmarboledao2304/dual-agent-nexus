@@ -24,8 +24,8 @@ import type { PixelRole, SpriteVariant } from "../pixelSprites";
 const VARIANTS = Object.keys(SPRITE_DEFINITIONS) as SpriteVariant[];
 
 describe("sprite definitions", () => {
-  it("ships all twelve variants in the legend order", () => {
-    expect(VARIANTS).toHaveLength(12);
+  it("ships all seventeen variants in the legend order", () => {
+    expect(VARIANTS).toHaveLength(17);
     expect([...SPRITE_VARIANT_ORDER].sort()).toEqual([...VARIANTS].sort());
   });
 
@@ -70,6 +70,7 @@ describe("sprite definitions", () => {
       "gemini-neon",
       "gemini-pro",
       "gemini-flash",
+      "gemini-helium",
     ] as const) {
       expect(SPRITE_DEFINITIONS[v].rows.join("")).toContain("C");
     }
@@ -115,13 +116,23 @@ describe("resolveSpriteVariant", () => {
     expect(resolveSpriteVariant("claude", "light")).toBe("claude-haiku");
     expect(resolveSpriteVariant("agy-claude", "heavy")).toBe("agy-opus");
     expect(resolveSpriteVariant("agy-claude", "standard")).toBe("agy-sonnet");
-    expect(resolveSpriteVariant("antigravity", "heavy")).toBe("gemini-argon");
+    expect(resolveSpriteVariant("antigravity", "heavy")).toBe("gemini-carbon");
     expect(resolveSpriteVariant("antigravity", "standard")).toBe("gemini-pro");
-    expect(resolveSpriteVariant("agy-gemini", "light")).toBe("gemini-flash");
+    expect(resolveSpriteVariant("agy-gemini", "light")).toBe("gemini-helium");
   });
 
-  it("falls back to Claude Direct sprites for providers outside the waterfall", () => {
-    expect(resolveSpriteVariant("codex", "standard")).toBe("claude-sonnet");
+  it("gives each current Codex model and Gemini Helium its own character", () => {
+    expect(resolveSpriteVariant("codex", "heavy", "gpt-6.3-astra")).toBe("codex-astra");
+    expect(resolveSpriteVariant("codex", "standard", "gpt-6.2-sol")).toBe("codex-sol");
+    expect(resolveSpriteVariant("codex", "standard", "gpt-6.1-terra")).toBe("codex-terra");
+    expect(resolveSpriteVariant("codex", "light", "gpt-6-luna")).toBe("codex-luna");
+    expect(resolveSpriteVariant("codex", "standard")).toBe("codex-sol");
+    expect(resolveSpriteVariant("antigravity", "light", "gemini-helium-high")).toBe(
+      "gemini-helium"
+    );
+  });
+
+  it("falls back to Claude Direct sprites for Cursor", () => {
     expect(resolveSpriteVariant("cursor", "light")).toBe("claude-haiku");
   });
 });

@@ -69,6 +69,11 @@ describe("model_pricing seed — claude-opus-5", () => {
 describe("model_pricing seed — models that had no rule or a stale rate", () => {
   // [pattern, input, output, cacheRead, cacheWrite5m, cacheWrite1h]
   const EXPECTED = [
+    ["claude-fable-5-2%", 8, 40, 0.2, 10, 16],
+    ["claude-mythos-5-2%", 8, 40, 0.2, 10, 16],
+    ["claude-opus-5-6%", 4, 20, 0.2, 5, 8],
+    ["claude-sonnet-5-6%", 2, 10, 0.1, 2.5, 4],
+    ["claude-haiku-5-5%", 0.1, 0.5, 0.01, 0.125, 0.2],
     ["claude-fable-5-1%", 10, 50, 0.25, 12.5, 20],
     ["claude-mythos-5-1%", 10, 50, 0.25, 12.5, 20],
     ["claude-fable-5%", 10, 50, 1, 12.5, 20],
@@ -139,6 +144,9 @@ describe("model_pricing seed — models that had no rule or a stale rate", () =>
       ["claude-mythos-5", "claude-mythos-5%", 1],
       ["claude-opus-5", "claude-opus-5%", 0.5],
       ["claude-opus-5[1m]", "claude-opus-5%", 0.5],
+      ["claude-opus-5-6", "claude-opus-5-6%", 0.2],
+      ["claude-sonnet-5-6", "claude-sonnet-5-6%", 0.1],
+      ["claude-fable-5-2", "claude-fable-5-2%", 0.2],
       ["claude-opus-5-5", "claude-opus-5-5%", 0.2],
       ["claude-opus-5-5[1m]", "claude-opus-5-5%", 0.2],
       ["claude-sonnet-5-5", "claude-sonnet-5-5%", 0.2],
@@ -156,6 +164,11 @@ describe("model_pricing seed — models that had no rule or a stale rate", () =>
     const rules = db.prepare("SELECT * FROM model_pricing").all();
     const sorted = [...rules].sort((a, b) => b.model_pattern.length - a.model_pattern.length);
     const unpriced = [
+      "claude-fable-5-2",
+      "claude-mythos-5-2",
+      "claude-opus-5-6",
+      "claude-sonnet-5-6",
+      "claude-haiku-5-5",
       "claude-fable-5-1",
       "claude-mythos-5-1",
       "claude-fable-5",
@@ -215,6 +228,25 @@ describe("gpt_model_pricing seed — GPT-6 Sol and Luna", () => {
   // https://developers.openai.com/api/docs/pricing (2026-09-29), per 1M tokens:
   // [input, cached input, cache writes, output] for each band.
   const expected = {
+    // GPT-6.1 to 6.3 from the same page on 2026-12-22.
+    "gpt-6.3-astra%": {
+      short: [8, 0.4, 10, 40],
+      long: [16, 0.8, 20, 60],
+      fast: [16, 0.8, 20, 80],
+      fast_long: [32, 1.6, 40, 120],
+    },
+    "gpt-6.2-sol%": {
+      short: [2, 0.1, 2.5, 10],
+      long: [4, 0.2, 5, 15],
+      fast: [4, 0.2, 5, 20],
+      fast_long: [8, 0.4, 10, 30],
+    },
+    "gpt-6.1-terra%": {
+      short: [1, 0.05, 1.25, 5],
+      long: [2, 0.1, 2.5, 7.5],
+      fast: [2, 0.1, 2.5, 10],
+      fast_long: [4, 0.2, 5, 15],
+    },
     "gpt-6-sol%": {
       short: [2, 0.2, 2.5, 10],
       long: [4, 0.4, 5, 15],

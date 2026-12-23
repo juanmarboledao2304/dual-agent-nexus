@@ -33,7 +33,7 @@ const { parseProviders, providerColumnClause } = require("../lib/provider-filter
 describe("Phase 7 — 3-Pool Model Classifier & Waterfall Telemetry", () => {
   it("classifies Pool 1 (agy-claude) models with Electric Fuchsia / Neon Indigo metadata", () => {
     const opus55 = classifyModelAndEffort({
-      model: "claude-opus-5-5-thinking",
+      model: "claude-opus-5-5-high",
       provider: "agy-claude",
     });
     assert.equal(opus55.provider, "agy-claude");
@@ -105,8 +105,8 @@ describe("Phase 7 — 3-Pool Model Classifier & Waterfall Telemetry", () => {
       assert.equal(direct.pool, "claude-direct", model);
     }
     assert.equal(resolveQuotaPool("claude", "claude-opus-5-5"), "claude-direct");
-    assert.equal(resolveQuotaPool("antigravity", "claude-opus-5-5-thinking"), "agy-claude");
-    assert.equal(resolveQuotaPool(undefined, "claude-opus-5-5-thinking"), "agy-claude");
+    assert.equal(resolveQuotaPool("antigravity", "claude-opus-5-5-high"), "agy-claude");
+    assert.equal(resolveQuotaPool(undefined, "claude-opus-5-5-high"), "agy-claude");
   });
 
   it("classifies Claude Fable 5.2 and Claude Mythos 5.2 as heavy tier in Pool 3 and Pool 1", () => {
@@ -146,11 +146,35 @@ describe("Phase 7 — 3-Pool Model Classifier & Waterfall Telemetry", () => {
     assert.equal(mythosAgy.model_short, "Mythos 5.2");
   });
 
+  it("shows the real version of the current Claude and GPT generation", () => {
+    const cases = [
+      ["claude-opus-5-6", "claude", "claude-direct", "heavy", "Opus 5.6"],
+      ["claude-sonnet-5-6", "claude", "claude-direct", "standard", "Sonnet 5.6"],
+      ["claude-haiku-5-5", "claude", "claude-direct", "light", "Haiku 5.5"],
+      ["claude-haiku-4-5-20251001", "claude", "claude-direct", "light", "Haiku 4.5"],
+      ["claude-opus-5-5-high", "agy-claude", "agy-claude", "heavy", "Opus 5.5"],
+      ["gemini-helium-high", "antigravity", "agy-gemini", "light", "Gemini Helium"],
+      ["gpt-6.3-astra", "codex", "claude-direct", "heavy", "GPT-6.3 Astra"],
+      ["gpt-6.2-sol", "codex", "claude-direct", "standard", "GPT-6.2 Sol"],
+      ["gpt-6.1-terra", "codex", "claude-direct", "standard", "GPT-6.1 Terra"],
+      ["gpt-6-luna", "codex", "claude-direct", "light", "GPT-6 Luna"],
+    ];
+    for (const [model, provider, pool, tier, short] of cases) {
+      const got = classifyModelAndEffort({ model, provider });
+      assert.equal(got.pool, pool, model);
+      assert.equal(got.model_tier, tier, model);
+      assert.equal(got.model_short, short, model);
+    }
+    // Without a provider: Antigravity does not serve 5.6, and GPT ids belong to Codex.
+    assert.equal(resolveQuotaPool(undefined, "claude-opus-5-6"), "claude-direct");
+    assert.equal(classifyModelAndEffort({ model: "gpt-6.3-astra" }).provider, "codex");
+  });
+
   it("exports DEFAULT_CASCADE_MODELS in priority order", () => {
     assert.ok(Array.isArray(DEFAULT_CASCADE_MODELS));
     assert.ok(DEFAULT_CASCADE_MODELS.length >= 4);
     assert.equal(DEFAULT_CASCADE_MODELS[0].pool, "agy-claude");
-    assert.equal(resolveQuotaPool("agy-claude", "claude-opus-5-5-thinking"), "agy-claude");
+    assert.equal(resolveQuotaPool("agy-claude", "claude-opus-5-5-high"), "agy-claude");
     assert.equal(resolveQuotaPool("antigravity", "gemini-4-hydrogen-high"), "agy-gemini");
   });
 });
@@ -272,11 +296,11 @@ describe("DualAgent Nexus v3 — port 7770, hook migration, simulator, authorshi
     }
   });
 
-  it("starts the simulated L2 bridge on Pool 1 Opus 5.5 Thinking", () => {
+  it("starts the simulated L2 bridge on Pool 1 Opus 5.5 High", () => {
     const parsed = parseAgyBridgeCommand(
-      `agy-cascade --dir "/w" --model claude-opus-5-5-thinking --yolo --digest "Execute 3-unit fan-out via invoke_subagent"`
+      `agy-cascade --dir "/w" --model claude-opus-5-5-high --yolo --digest "Execute 3-unit fan-out via invoke_subagent"`
     );
-    assert.equal(parsed.model, "claude-opus-5-5-thinking");
+    assert.equal(parsed.model, "claude-opus-5-5-high");
     assert.equal(parsed.isFanOut, true);
     const bridge = classifyModelAndEffort({ model: parsed.model, provider: "agy-claude" });
     assert.equal(bridge.pool, "agy-claude");
@@ -288,8 +312,8 @@ describe("DualAgent Nexus v3 — port 7770, hook migration, simulator, authorshi
       path.join(REPO_ROOT, "server", "controllers", "simulateController.js"),
       "utf8"
     );
-    assert.match(src, /--model claude-opus-5-5-thinking/);
-    assert.match(src, /agy-cascade \(Pool 2: Gemini 4 Argon\)/);
+    assert.match(src, /--model claude-opus-5-5-high/);
+    assert.match(src, /agy-cascade \(Pool 2: Gemini 4 Carbon\)/);
     assert.match(src, /meta\.cascade_exit_code = 10/);
     assert.match(src, /notification_type: "permission_prompt"/);
     const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;

@@ -5,14 +5,11 @@
 
 ## DualAgent Nexus & agy-cascade Protocol
 
-> **Model ladder (2026-11-20):** best-to-worst Gemini order is Carbon > Argon > **Neon** > Hydrogen
-> (Neon = Opus-5.5-class, Hydrogen = Sonnet-5.5-class; `gemini-4-neon-*`, own lock `neon`).
->
-> **Earlier note (2026-11-16):** the basic Gemini worker is **Gemini 4 Hydrogen**
-> (`gemini-4-hydrogen-*`), which replaced Gemini 3.8 Flash. Hydrogen shares the general
-> Gemini quota bag (with Pro/Flash); **Gemini 4 Argon** (`gemini-4-argon-*`) keeps its own
-> separate weekly quota bag, so exhausting Argon never blocks Hydrogen. `agy-cascade`
-> auto-orders from `agy models`, so Gemini 4 already outranks 3.8 Flash automatically.
+> **Model ladder (2026-12-22):** best-to-worst Gemini order is Carbon > **Neon** > **Helium** >
+> Hydrogen. The basic worker is **Gemini Helium** (`gemini-helium-*`), Hydrogen's successor.
+> Gemini 4 Argon is Enterprise-only in Antigravity now. On the Claude side Antigravity serves
+> Opus 5.5 and Sonnet 5.5; Opus 5.6 and Sonnet 5.6 run on Claude Direct.
+> Run `agy models` to see what your plan offers.
 
 When operating as the Conductor on this codebase:
 
