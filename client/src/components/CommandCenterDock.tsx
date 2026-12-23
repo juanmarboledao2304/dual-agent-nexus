@@ -44,55 +44,50 @@ type TargetEngine = "claude" | "antigravity" | "dual" | "cascade" | "fanout";
 type EffortOption = "low" | "medium" | "high" | "max";
 
 const CLAUDE_MODELS = [
-  { id: "claude-opus-4-6", label: "Claude Opus 4.6 (Heavy Conductor · Crimson)" },
-  { id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6 (Standard Execution · Orange)" },
-  { id: "claude-haiku-4-5", label: "Claude Haiku 4.5 (Explore Scout · Amber)" },
+  { id: "claude-opus-5-6", label: "Claude Opus 5.6 (Heavy Conductor · Crimson)" },
+  { id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6 (Standard Execution · Orange)" },
+  { id: "claude-haiku-5-5", label: "Claude Haiku 5.5 (Explore Scout · Amber)" },
 ];
 
 const ANTIGRAVITY_MODELS = [
   { id: "gemini-4-carbon", label: "Gemini 4 Carbon (Flagship Reasoning · Graphite)" },
-  { id: "gemini-4-argon", label: "Gemini 4 Argon (Deep Reasoning · Violet)" },
-  { id: "gemini-3.2-pro-high", label: "Gemini 3.2 Pro High (Deep Reasoning · Violet)" },
+  { id: "gemini-4-neon-high", label: "Gemini 4 Neon High (Deep Reasoning · Violet)" },
   { id: "gemini-3-flow", label: "Gemini 3 Flow (Standard Agentic Flow · Sapphire)" },
-  { id: "gemini-4-hydrogen-high", label: "Gemini 4 Hydrogen High (Fan-Out · Emerald)" },
+  { id: "gemini-helium-high", label: "Gemini Helium High (Fan-Out · Emerald)" },
 ];
 
 const CASCADE_MODELS = [
   {
-    id: "claude-opus-5-5-thinking",
-    label: "Waterfall start: Claude Opus 5.5 (Thinking) · Pool 1 AGY-Claude",
+    id: "claude-opus-5-5-high",
+    label: "Waterfall start: Claude Opus 5.5 (High) · Pool 1 AGY-Claude",
   },
   {
-    id: "claude-sonnet-5-5-thinking",
-    label: "Waterfall start: Claude Sonnet 5.5 (Thinking) · Pool 1 AGY-Claude",
+    id: "claude-sonnet-5-5-high",
+    label: "Waterfall start: Claude Sonnet 5.5 (High) · Pool 1 AGY-Claude",
   },
   {
-    id: "gpt-oss-120b-medium",
-    label: "Waterfall start: GPT-OSS 120B (Medium) · Pool 1 AGY-Claude",
+    id: "gemini-4-carbon-high",
+    label: "Waterfall start: Gemini 4 Carbon (High) · Pool 2 AGY-Gemini",
   },
   {
-    id: "gemini-3.2-pro-high",
-    label: "Waterfall start: Gemini 3.2 Pro (High) · Pool 2 AGY-Gemini",
-  },
-  {
-    id: "gemini-4-hydrogen-high",
-    label: "Waterfall start: Gemini 4 Hydrogen (High) · Pool 2 AGY-Gemini",
+    id: "gemini-helium-high",
+    label: "Waterfall start: Gemini Helium (High) · Pool 2 AGY-Gemini",
   },
 ];
 
 const DUAL_MODELS = [
-  { id: "claude-opus-4-6", label: "Dual Heavy: Claude Opus 4.6 + Gemini 4 Argon" },
-  { id: "claude-sonnet-4-6", label: "Dual Standard: Claude Sonnet 4.6 + Gemini 3 Flow" },
-  { id: "claude-haiku-4-5", label: "Dual Fast: Claude Haiku 4.5 + Gemini 4 Hydrogen" },
+  { id: "claude-opus-5-6", label: "Dual Heavy: Claude Opus 5.6 + Gemini 4 Carbon" },
+  { id: "claude-sonnet-5-6", label: "Dual Standard: Claude Sonnet 5.6 + Gemini 3 Flow" },
+  { id: "claude-haiku-5-5", label: "Dual Fast: Claude Haiku 5.5 + Gemini Helium" },
 ];
 
 /** Model each engine starts on when selected. */
 const DEFAULT_MODEL: Record<TargetEngine, string> = {
-  claude: "claude-sonnet-4-6",
+  claude: "claude-sonnet-5-6",
   antigravity: "gemini-3-flow",
-  cascade: "claude-opus-5-5-thinking",
-  fanout: "claude-opus-5-5-thinking",
-  dual: "claude-opus-4-6",
+  cascade: "claude-opus-5-5-high",
+  fanout: "claude-opus-5-5-high",
+  dual: "claude-opus-5-6",
 };
 
 const EFFORT_OPTIONS: Array<{ id: EffortOption; label: string; bars: 1 | 2 | 3 | 4 }> = [
@@ -163,7 +158,7 @@ export const QUICK_PRESETS: QuickPreset[] = [
       "Write a locked spec, then delegate bulk implementation through the 3-pool waterfall",
     icon: FileCode2,
     engine: "cascade",
-    model: "claude-opus-5-5-thinking",
+    model: "claude-opus-5-5-high",
     effort: "high",
     template:
       "Spec: <feature>. Write a locked, zero-discovery implementation plan with exact paths and interfaces, then delegate the bulk implementation via agy-cascade --yolo --digest and return a ===DIGEST=== block for verification.",
@@ -174,7 +169,7 @@ export const QUICK_PRESETS: QuickPreset[] = [
     description: "Split work into three independent L3 units and merge one ===DIGEST===",
     icon: GitFork,
     engine: "fanout",
-    model: "claude-opus-5-5-thinking",
+    model: "claude-opus-5-5-high",
     effort: "high",
     template:
       "Split <task> into 3 independent units (Unit 1: backend, Unit 2: UI, Unit 3: tests) with disjoint write scopes. Fan out via define_subagent + invoke_subagent, commit a git checkpoint per unit, and return a single ===DIGEST=== summary.",
@@ -185,7 +180,7 @@ export const QUICK_PRESETS: QuickPreset[] = [
     description: "Read-only reconnaissance on Pool 3 Claude Direct at low effort",
     icon: Search,
     engine: "claude",
-    model: "claude-haiku-4-5",
+    model: "claude-haiku-5-5",
     effort: "low",
     template:
       "Explore (read-only, no edits): map the files, symbols, and call paths involved in <topic>. Report a compact digest of findings with file:line references.",
@@ -196,7 +191,7 @@ export const QUICK_PRESETS: QuickPreset[] = [
     description: "Checkpoint the working tree, then audit the diff for regressions",
     icon: GitCommit,
     engine: "claude",
-    model: "claude-sonnet-4-6",
+    model: "claude-sonnet-5-6",
     effort: "medium",
     template:
       'Create a git checkpoint (git add -A && git commit -m "checkpoint: <label>"), then audit git diff --stat HEAD~1 and the full diff for regressions, missing tests, and risky changes. Report findings ranked by severity.',

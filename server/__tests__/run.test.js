@@ -209,7 +209,7 @@ describe("/api/run", () => {
       body.items.map((item) => item.id),
       ["", "opus", "fable", "sonnet", "haiku"]
     );
-    assert.equal(body.items.find((item) => item.id === "opus")?.label, "Opus 5 (1M context)");
+    assert.equal(body.items.find((item) => item.id === "opus")?.label, "Opus 5.6 (1M context)");
     assert.equal(body.items.find((item) => item.id === "")?.isDefault, true);
   });
 

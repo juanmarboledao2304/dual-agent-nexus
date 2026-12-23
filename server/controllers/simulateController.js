@@ -2,7 +2,7 @@
  * @file Dual-Subscription Quota Telemetry & One-Click 25-Second Swarm Simulator for Claude Code and Google Antigravity.
  * Powers the quota meter and Usage page and POST /api/simulate/swarm. The swarm drives every Agent Rooms zone
  * and the 3-level Cascade Hierarchy: L1 Opus Conductor -> L2 agy-cascade bridge on Pool 1 Opus 5.5
- * Thinking -> Exit Code 10 -> Pool 2 Gemini 4 Argon -> 3x L3 Gemini 4 Hydrogen specialists -> git
+ * Thinking -> Exit Code 10 -> Pool 2 Gemini 4 Carbon -> 3x L3 Gemini Helium specialists -> git
  * checkpoints and a ===DIGEST=== token-offload summary. Along the way it raises each Attention Radar
  * signal once (a 4x Grep loop, Exit Code 10 quota exhaustion, and a y/n permission prompt) and
  * streams per-agent stdout so every workstation pod's mini-terminal fills in.
@@ -333,14 +333,14 @@ router.post("/swarm", (req, res) => {
     timers,
   };
 
-  // 0s–4s: Spawn Level-1 Claude Conductor (claude-direct, Opus 4.6) + Antigravity Orchestrator (Gemini 4 Argon)
+  // 0s–4s: Spawn Level-1 Claude Conductor (claude-direct, Opus 5.6) + Antigravity Orchestrator (Gemini 4 Carbon)
   // and run fast Read/Grep/Haiku exploration to design the 3-unit interface contract
   schedule(0, () => {
     hooksRouter.processEvent("SessionStart", {
       session_id: claudeSessionId,
       session_name: "Claude Conductor: 3-Pool agy-cascade Waterfall & Fan-Out",
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       cwd,
       prompt:
@@ -351,7 +351,7 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("UserPromptSubmit", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       cwd,
       prompt:
@@ -364,11 +364,11 @@ router.post("/swarm", (req, res) => {
       session_id: agySessionId,
       session_name: "Antigravity Swarm: Autonomous DAG & Subagent Verification",
       provider: "antigravity",
-      model: "gemini-4-argon",
+      model: "gemini-4-carbon",
       effort: "high",
       cwd,
       prompt:
-        "Architect real-time subagent hierarchy graph, verify cross-provider hooks, and benchmark Gemini 4 Hydrogen parallel inspection.",
+        "Architect real-time subagent hierarchy graph, verify cross-provider hooks, and benchmark Gemini Helium parallel inspection.",
       pid: 52088,
       metrics: {
         input_tokens: 22000,
@@ -380,11 +380,11 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("UserPromptSubmit", {
       session_id: agySessionId,
       provider: "antigravity",
-      model: "gemini-4-argon",
+      model: "gemini-4-carbon",
       effort: "high",
       cwd,
       prompt:
-        "Architect real-time subagent hierarchy graph, verify cross-provider hooks, and benchmark Gemini 4 Hydrogen parallel inspection.",
+        "Architect real-time subagent hierarchy graph, verify cross-provider hooks, and benchmark Gemini Helium parallel inspection.",
       pid: 52088,
       metrics: {
         input_tokens: 26500,
@@ -400,12 +400,12 @@ router.post("/swarm", (req, res) => {
       agent_id: `${claudeSessionId}-main`,
       provider: "claude",
       stream: "stdout",
-      line: "[Level-1 Claude Conductor | Opus 4.6] Running Read/Grep to design 3-unit interface contract...",
+      line: "[Level-1 Claude Conductor | Opus 5.6] Running Read/Grep to design 3-unit interface contract...",
       timestamp: new Date().toISOString(),
     });
   });
 
-  // T+2000ms: Spawn native Haiku Explore subagents + Antigravity Gemini 4 Hydrogen inspection subagents
+  // T+2000ms: Spawn native Haiku Explore subagents + Antigravity Gemini Helium inspection subagents
   schedule(2000, () => {
     const haikuTasks = [
       {
@@ -429,7 +429,7 @@ router.post("/swarm", (req, res) => {
       hooksRouter.processEvent("PreToolUse", {
         session_id: claudeSessionId,
         provider: "claude",
-        model: "claude-haiku-4-5",
+        model: "claude-haiku-5-5",
         effort: "low",
         tool_name: "Task",
         tool_input: {
@@ -438,7 +438,7 @@ router.post("/swarm", (req, res) => {
           subagent_type: "Explore",
           subagent_role: "Explore",
           prompt: h.prompt,
-          model: "claude-haiku-4-5",
+          model: "claude-haiku-5-5",
           effort: "low",
         },
         pid: 41020 + haikuTasks.indexOf(h),
@@ -453,7 +453,7 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PreToolUse", {
       session_id: agySessionId,
       provider: "antigravity",
-      model: "gemini-4-hydrogen",
+      model: "gemini-helium",
       effort: "low",
       tool_name: "invoke_subagent",
       tool_input: {
@@ -463,7 +463,7 @@ router.post("/swarm", (req, res) => {
             TypeName: "research",
             Role: "Explore: view_file_outline AST",
             Prompt: "Inspect AST symbols across server/controllers and server/utils",
-            Model: "gemini-4-hydrogen",
+            Model: "gemini-helium",
             Effort: "low",
           },
           {
@@ -471,7 +471,7 @@ router.post("/swarm", (req, res) => {
             TypeName: "research",
             Role: "Explore: grep_search hook endpoints",
             Prompt: "Search all hook configurations in ~/.gemini/config/hooks.json",
-            Model: "gemini-4-hydrogen",
+            Model: "gemini-helium",
             Effort: "low",
           },
           {
@@ -479,7 +479,7 @@ router.post("/swarm", (req, res) => {
             TypeName: "research",
             Role: "Explore: run_command diagnostics",
             Prompt: "Verify port 7770 telemetry throughput and WebSocket latency",
-            Model: "gemini-4-hydrogen",
+            Model: "gemini-helium",
             Effort: "low",
           },
         ],
@@ -500,11 +500,11 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PreToolUse", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       tool_name: "Bash",
       tool_input: {
-        command: `agy-cascade --dir "${cwd}" --model claude-opus-5-5-thinking --yolo --digest --timeout 10m "Execute 3-unit fan-out via define_subagent and invoke_subagent: Unit 1 Backend API, Unit 2 Thermal UI, Unit 3 Test Suite"`,
+        command: `agy-cascade --dir "${cwd}" --model claude-opus-5-5-high --yolo --digest --timeout 10m "Execute 3-unit fan-out via define_subagent and invoke_subagent: Unit 1 Backend API, Unit 2 Thermal UI, Unit 3 Test Suite"`,
       },
       pid: 41040,
       metrics: {
@@ -514,11 +514,11 @@ router.post("/swarm", (req, res) => {
       },
     });
 
-    // Also spawn Claude Sonnet 4.6 + Antigravity Standard Flow Agent for full thermal spectrum coverage
+    // Also spawn Claude Sonnet 5.6 + Antigravity Standard Flow Agent for full thermal spectrum coverage
     hooksRouter.processEvent("PreToolUse", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-sonnet-4-6",
+      model: "claude-sonnet-5-6",
       effort: "medium",
       tool_name: "Agent",
       tool_input: {
@@ -528,7 +528,7 @@ router.post("/swarm", (req, res) => {
         subagent_role: "Code",
         prompt:
           "Validate TypeScript & SQLite interface boundaries while agy-cascade executes bulk fan-out",
-        model: "claude-sonnet-4-6",
+        model: "claude-sonnet-5-6",
         effort: "medium",
       },
       pid: 41055,
@@ -567,7 +567,7 @@ router.post("/swarm", (req, res) => {
     });
 
     const line1 =
-      "[Level-2 agy-cascade | Pool 1: AGY-Claude Opus 5.5 Thinking] Starting cross-CLI bridge (--yolo --digest --timeout 10m)...";
+      "[Level-2 agy-cascade | Pool 1: AGY-Claude Opus 5.5 High] Starting cross-CLI bridge (--yolo --digest --timeout 10m)...";
     emitAgentStream(simRunId, claudeSessionId, bridgeAgentId, "agy-claude", line1);
     emitAgentStream(
       simRunId,
@@ -603,13 +603,13 @@ router.post("/swarm", (req, res) => {
     });
   });
 
-  // T+7500ms: Simulate Exit Code 10 (Quota Exhausted) on Pool 1 (AGY-Claude Opus 5.5 Thinking) ->
-  // Trigger `claude.exhausted` 30m cooldown banner -> Cascade Level-2 Bridge Agent to Pool 2: AGY-Gemini (Gemini 4 Argon)
+  // T+7500ms: Simulate Exit Code 10 (Quota Exhausted) on Pool 1 (AGY-Claude Opus 5.5 High) ->
+  // Trigger `claude.exhausted` 30m cooldown banner -> Cascade Level-2 Bridge Agent to Pool 2: AGY-Gemini (Gemini 4 Carbon)
   schedule(7500, () => {
     triggerSimulatedExhaustion("agy-claude", 1800, {
       reason: "Exit Code 10 (claude.exhausted — Pool 1 Opus 5.5 / Sonnet 5.5 quota exhausted)",
       cascadedTo: "agy-gemini",
-      activeModel: "gemini-4-argon",
+      activeModel: "gemini-4-carbon",
     });
 
     const bridgeAgent = stmts.getAgent.get(bridgeAgentId);
@@ -627,7 +627,7 @@ router.post("/swarm", (req, res) => {
       meta.exit_code_10_handled = true;
 
       stmts.updateAgent.run(
-        "agy-cascade (Pool 2: Gemini 4 Argon)",
+        "agy-cascade (Pool 2: Gemini 4 Carbon)",
         "working",
         null,
         "define_subagent",
@@ -638,7 +638,7 @@ router.post("/swarm", (req, res) => {
       stmts.updateAgentTelemetry.run(
         "antigravity",
         "Code",
-        "gemini-4-argon",
+        "gemini-4-carbon",
         "heavy",
         "high",
         "tool_use",
@@ -657,14 +657,14 @@ router.post("/swarm", (req, res) => {
     }
 
     const line2 =
-      "[agy-cascade] EXIT 10: Pool 1 (AGY-Claude Opus 5.5 Thinking) quota exhausted -> ~/.cache/agy-cascade/claude.exhausted locked (30:00 cooldown).";
+      "[agy-cascade] EXIT 10: Pool 1 (AGY-Claude Opus 5.5 High) quota exhausted -> ~/.cache/agy-cascade/claude.exhausted locked (30:00 cooldown).";
     emitAgentStream(simRunId, claudeSessionId, bridgeAgentId, "antigravity", line2, "stderr");
     emitAgentStream(
       simRunId,
       claudeSessionId,
       bridgeAgentId,
       "antigravity",
-      "[agy-cascade] Cascading to Pool 2: AGY-Gemini (Gemini 4 Argon, high effort)"
+      "[agy-cascade] Cascading to Pool 2: AGY-Gemini (Gemini 4 Carbon, high effort)"
     );
   });
 
@@ -721,7 +721,7 @@ router.post("/swarm", (req, res) => {
       stmts.updateAgentTelemetry.run(
         "antigravity",
         u.role,
-        "gemini-4-hydrogen-high",
+        "gemini-helium-high",
         "light",
         "high",
         "tool_use",
@@ -739,7 +739,7 @@ router.post("/swarm", (req, res) => {
       broadcast("agent_created", stmts.getAgent.get(u.id));
     });
 
-    const l3Msg = `[Level-2 agy-cascade -> Level-3 Fan-Out] Spawned 3 parallel specialist subagents (${fanOutUnitIds.join(", ")}) on Gemini 4 Hydrogen High`;
+    const l3Msg = `[Level-2 agy-cascade -> Level-3 Fan-Out] Spawned 3 parallel specialist subagents (${fanOutUnitIds.join(", ")}) on Gemini Helium High`;
     emitAgentStream(simRunId, claudeSessionId, bridgeAgentId, "antigravity", l3Msg);
 
     const unitLines = [
@@ -765,7 +765,7 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("Notification", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       notification_type: "permission_prompt",
       message: "Claude needs your permission to use Bash",
     });
@@ -796,14 +796,14 @@ router.post("/swarm", (req, res) => {
   });
 
   // T+15000ms: Level-3 Specialist Subagents create git checkpoints (`git commit -m "checkpoint: ..."`);
-  // Haiku & Gemini 4 Hydrogen exploration subagents finish
+  // Haiku & Gemini Helium exploration subagents finish
   schedule(15000, () => {
     for (const id of claudeHaikuIds) {
       hooksRouter.processEvent("SubagentStop", {
         session_id: claudeSessionId,
         agent_id: id,
         provider: "claude",
-        model: "claude-haiku-4-5",
+        model: "claude-haiku-5-5",
         effort: "low",
       });
     }
@@ -812,7 +812,7 @@ router.post("/swarm", (req, res) => {
         session_id: agySessionId,
         agent_id: id,
         provider: "antigravity",
-        model: "gemini-4-hydrogen",
+        model: "gemini-helium",
         effort: "low",
       });
     }
@@ -838,7 +838,7 @@ router.post("/swarm", (req, res) => {
         stmts.updateAgentTelemetry.run(
           "antigravity",
           unitAgent.subagent_role || "Code",
-          "gemini-4-hydrogen-high",
+          "gemini-helium-high",
           "light",
           "high",
           "tool_use",
@@ -905,7 +905,7 @@ router.post("/swarm", (req, res) => {
       session_id: claudeSessionId,
       agent_id: claudeSonnetId,
       provider: "claude",
-      model: "claude-sonnet-4-6",
+      model: "claude-sonnet-5-6",
       effort: "medium",
     });
     hooksRouter.processEvent("SubagentStop", {
@@ -918,7 +918,7 @@ router.post("/swarm", (req, res) => {
 
     const digestBlock = [
       "===DIGEST===",
-      "1. Pool Waterfall: Pool 1 (AGY-Claude Opus 5.5 Thinking) hit Exit Code 10 -> auto-cascaded to Pool 2 (AGY-Gemini Gemini 4 Argon); 3 L3 units ran on Gemini 4 Hydrogen High.",
+      "1. Pool Waterfall: Pool 1 (AGY-Claude Opus 5.5 High) hit Exit Code 10 -> auto-cascaded to Pool 2 (AGY-Gemini Gemini 4 Carbon); 3 L3 units ran on Gemini Helium High.",
       "2. Unit 1 (conv-unit-1): Built cascadeCacheWatcher.js, /api/cascade/status, and 3-pool modelClassifier [commit 7c2e91a].",
       "3. Unit 2 (conv-unit-2): Added Electric Fuchsia/Indigo AGY-Claude spectrum & 3-level SubagentGraph DAG [commit 8d4f02b].",
       "4. Unit 3 (conv-unit-3): Verified zero TypeScript errors and 100% unit test pass rate [commit 9e1a33c].",
@@ -984,7 +984,7 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PostToolUse", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       tool_name: "Bash",
       output: digestBlock,
@@ -995,7 +995,7 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PreToolUse", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       tool_name: "Bash",
       tool_input: { command: "git diff --stat HEAD~3 && npm test" },
@@ -1023,14 +1023,14 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PostToolUse", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       tool_name: "Bash",
     });
     hooksRouter.processEvent("Stop", {
       session_id: claudeSessionId,
       provider: "claude",
-      model: "claude-opus-4-6",
+      model: "claude-opus-5-6",
       effort: "high",
       metrics: {
         input_tokens: 29800,
@@ -1042,14 +1042,14 @@ router.post("/swarm", (req, res) => {
     hooksRouter.processEvent("PostToolUse", {
       session_id: agySessionId,
       provider: "antigravity",
-      model: "gemini-4-argon",
+      model: "gemini-4-carbon",
       effort: "high",
       tool_name: "run_command",
     });
     hooksRouter.processEvent("Stop", {
       session_id: agySessionId,
       provider: "antigravity",
-      model: "gemini-4-argon",
+      model: "gemini-4-carbon",
       effort: "high",
       metrics: {
         input_tokens: 134000,

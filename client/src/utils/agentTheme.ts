@@ -64,7 +64,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "heavy",
     colorName: "Crimson Red",
     hex: "#ef4444",
-    models: "Claude Opus 4.6 · High/Max Effort",
+    models: "Claude Opus 5.6 · High/Max Effort",
     role: "Pool 3: Direct Conductor / Architect",
   },
   {
@@ -72,7 +72,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "standard",
     colorName: "Vibrant Orange",
     hex: "#f97316",
-    models: "Claude Sonnet 4.6 · Med Effort",
+    models: "Claude Sonnet 5.6 · Med Effort",
     role: "Pool 3: Direct Standard Execution",
   },
   {
@@ -80,7 +80,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "light",
     colorName: "Amber Yellow",
     hex: "#fbbf24",
-    models: "Claude Haiku 4.5 · Low Effort",
+    models: "Claude Haiku 5.5 · Low Effort",
     role: "Pool 3: Fast Recon / Explore Subagent",
   },
   {
@@ -96,7 +96,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "standard",
     colorName: "Neon Indigo",
     hex: "#6366f1",
-    models: "Sonnet 5.5 High / GPT-OSS 120B",
+    models: "Sonnet 5.5 High (AGY • claude pool)",
     role: "Pool 1: Waterfall Standard",
   },
   {
@@ -104,7 +104,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "heavy",
     colorName: "Electric Purple",
     hex: "#a855f7",
-    models: "Gemini 4 Carbon / Argon · High",
+    models: "Gemini 4 Carbon / Neon · High",
     role: "Pool 2: Deep Reasoning / Planner",
   },
   {
@@ -112,7 +112,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "standard",
     colorName: "Cyber Blue",
     hex: "#3b82f6",
-    models: "Gemini Pro / Flow · Med Effort",
+    models: "Gemini Flow · Med Effort",
     role: "Pool 2: Standard Agentic Coding Flow",
   },
   {
@@ -120,7 +120,7 @@ export const THERMAL_LEGEND_ITEMS: ThermalLegendItem[] = [
     tier: "light",
     colorName: "Emerald Green",
     hex: "#10b981",
-    models: "Gemini 4 Hydrogen · High/Med/Low",
+    models: "Gemini Helium / Hydrogen · High/Med/Low",
     role: "Pool 2: High-Speed Fan-Out Specialist",
   },
 ];
@@ -217,11 +217,14 @@ export function resolveProvider(
     .trim();
 
   // Explicit providers win over model/name heuristics. "claude" is the Anthropic direct
-  // subscription (Pool 3) even on Opus/Sonnet 5.5 — mirrors server normalizeProvider().
+  // subscription (Pool 3) whatever the model — mirrors server normalizeProvider().
   if (p === "agy-claude") return "agy-claude";
   if (p === "claude" || p === "claude-direct") return "claude";
   if (p === "codex") return "codex";
   if (p === "cursor") return "cursor";
+
+  // The 5.6 generation is not served by Antigravity, so a row without a provider is Claude Direct.
+  if (!p && !n.includes("agy-cascade") && /(opus|sonnet)[- ]5[-.]6/.test(m)) return "claude";
 
   if (
     m.includes("opus-5") ||
@@ -251,7 +254,7 @@ export function resolveProvider(
   ) {
     return "antigravity";
   }
-  if (p === "codex" || m.includes("gpt-5") || m.includes("codex")) return "codex";
+  if (p === "codex" || /gpt-\d/.test(m) || m.includes("codex")) return "codex";
   if (p === "cursor") return "cursor";
   return "claude";
 }
@@ -290,6 +293,7 @@ export function resolveModelTier(params: {
   if (params.provider === "antigravity") {
     if (
       m.includes("hydrogen") ||
+      m.includes("helium") ||
       m.includes("3.8-flash") ||
       m.includes("flash") ||
       m.includes("lite") ||
@@ -309,6 +313,12 @@ export function resolveModelTier(params: {
       return "heavy";
     }
     return "standard";
+  }
+
+  if (params.provider === "codex") {
+    if (m.includes("astra")) return "heavy";
+    if (m.includes("luna")) return "light";
+    if (m.includes("sol") || m.includes("terra")) return "standard";
   }
 
   // Claude Code / default
@@ -354,7 +364,33 @@ export function resolveEffort(
 }
 
 /**
- * Format compact model badge text (e.g. Opus 5.5, Sonnet 5.5, GPT-OSS 120B, Haiku 4.5, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, Gemini 4 Hydrogen).
+ * Badge label for a versioned Claude family, read from the model id, so new releases show their
+ * real version without a code change ("claude-opus-5-6" -> "Opus 5.6"). Date suffixes are ignored.
+ * @param m - Lowercased model id.
+ * @param family - Lowercase family name, e.g. "opus".
+ * @param fallback - Version used when the id carries none.
+ */
+function versionedLabel(m: string, family: string, fallback: string): string {
+  const found =
+    m.match(new RegExp(`${family}[-_ ](\\d{1,2})(?:[-.](\\d{1,2}))?(?!\\d)`)) ||
+    m.match(new RegExp(`(\\d{1,2})(?:[-.](\\d{1,2}))?[-_ ]${family}`));
+  const version = found ? [found[1], found[2]].filter(Boolean).join(".") : fallback;
+  return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${version}`;
+}
+
+/**
+ * Badge label for an OpenAI GPT model ("gpt-6.3-astra" -> "GPT-6.3 Astra"), or null for others.
+ * @param m - Lowercased model id.
+ */
+function gptLabel(m: string): string | null {
+  const found = m.match(/gpt[- ](\d+(?:\.\d+)?)(?:[- ](astra|sol|terra|luna))?/);
+  if (!found) return null;
+  const name = found[2] ? ` ${found[2].charAt(0).toUpperCase()}${found[2].slice(1)}` : "";
+  return `GPT-${found[1]}${name}`;
+}
+
+/**
+ * Format compact model badge text (e.g. Opus 5.6, Sonnet 5.6, Haiku 5.5, GPT-6.3 Astra, Gemini 4 Carbon, Gemini Helium).
  */
 export function formatModelBadge(
   model?: string | null,
@@ -365,17 +401,14 @@ export function formatModelBadge(
     .toLowerCase()
     .trim();
 
-  if (m.includes("fable")) {
-    return "Fable 5.2";
-  }
-  if (m.includes("mythos")) {
-    return "Mythos 5.2";
-  }
+  if (m.includes("fable")) return versionedLabel(m, "fable", "5.2");
+  if (m.includes("mythos")) return versionedLabel(m, "mythos", "5.2");
 
   if (provider === "agy-claude") {
     if (m.includes("gpt-oss") || m.includes("120b")) return "GPT-OSS 120B";
-    if (m.includes("opus")) return "Opus 5.5";
-    if (m.includes("sonnet")) return "Sonnet 5.5";
+    // Antigravity still serves the 5.5 generation, so that is the fallback here.
+    if (m.includes("opus")) return versionedLabel(m, "opus", "5.5");
+    if (m.includes("sonnet")) return versionedLabel(m, "sonnet", "5.5");
     return tier === "heavy" ? "Opus 5.5" : "Sonnet 5.5";
   }
 
@@ -383,6 +416,7 @@ export function formatModelBadge(
     if (m.includes("carbon")) return "Gemini 4 Carbon";
     if (m.includes("argon")) return "Gemini 4 Argon";
     if (m.includes("neon")) return "Gemini 4 Neon";
+    if (m.includes("helium")) return "Gemini Helium";
     if (m.includes("hydrogen")) return "Gemini 4 Hydrogen";
     if (m.includes("gemini-4") || m.includes("gemini 4")) return "Gemini 4";
     if (m.includes("ultra")) return "Gemini Ultra";
@@ -391,28 +425,21 @@ export function formatModelBadge(
     if (m.includes("flash")) return "3.8 Flash";
     if (m.includes("pro")) return "Gemini Pro";
     if (m.includes("flow")) return "Agy Flow";
-    if (tier === "heavy") return "Gemini 4 Argon";
-    if (tier === "light") return "Gemini 4 Hydrogen";
+    if (tier === "heavy") return "Gemini 4 Carbon";
+    if (tier === "light") return "Gemini Helium";
     return "Gemini Pro";
   }
 
-  if (m.includes("opus")) {
-    if (m.includes("5-5") || m.includes("5.5")) return "Opus 5.5";
-    if (m.includes("4-5") || m.includes("4.5")) return "Opus 4.5";
-    return "Opus 4.6";
-  }
-  if (m.includes("haiku")) {
-    return "Haiku 4.5";
-  }
-  if (m.includes("sonnet")) {
-    if (m.includes("5-5") || m.includes("5.5")) return "Sonnet 5.5";
-    if (m.includes("4-5") || m.includes("4.5")) return "Sonnet 4.5";
-    return "Sonnet 4.6";
-  }
+  const gpt = gptLabel(m);
+  if (gpt) return gpt;
 
-  if (tier === "heavy") return "Opus 4.6";
-  if (tier === "light") return "Haiku 4.5";
-  return "Sonnet 4.6";
+  if (m.includes("opus")) return versionedLabel(m, "opus", "5.6");
+  if (m.includes("haiku")) return versionedLabel(m, "haiku", "5.5");
+  if (m.includes("sonnet")) return versionedLabel(m, "sonnet", "5.6");
+
+  if (tier === "heavy") return "Opus 5.6";
+  if (tier === "light") return "Haiku 5.5";
+  return "Sonnet 5.6";
 }
 
 /**

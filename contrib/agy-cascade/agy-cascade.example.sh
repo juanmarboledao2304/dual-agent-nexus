@@ -73,7 +73,7 @@ SELECTED_MODEL=""
 
 if ! is_pool_exhausted "claude"; then
   SELECTED_POOL="agy-claude"
-  SELECTED_MODEL="claude-opus-5-5-thinking"
+  SELECTED_MODEL="claude-opus-5-5-high"
 elif ! is_pool_exhausted "neon"; then
   # Gemini 4 Neon (2026-11-20): Opus-5.5-class, stronger than Hydrogen. Own lock until you
   # confirm your plan shares its quota with Hydrogen (then merge it into "gemini").
@@ -81,13 +81,12 @@ elif ! is_pool_exhausted "neon"; then
   SELECTED_MODEL="gemini-4-neon-high"
 elif ! is_pool_exhausted "gemini"; then
   SELECTED_POOL="agy-gemini"
-  # Basic Gemini worker as of 2026-11-16: Gemini 4 Hydrogen (replaced 3.8 Flash).
-  # Shares the 'gemini' quota bag. Argon (gemini-4-argon-*) has its own weekly bag
-  # and belongs in a separate 'argon' pool, not here.
-  SELECTED_MODEL="gemini-4-hydrogen-high"
+  # Basic Gemini worker as of 2026-12-18: Gemini Helium, Hydrogen's successor, on every plan.
+  # Argon (gemini-4-argon-*) is Enterprise-only in Antigravity now.
+  SELECTED_MODEL="gemini-helium-high"
 else
   SELECTED_POOL="claude-direct"
-  SELECTED_MODEL="claude-opus-4-6"
+  SELECTED_MODEL="claude-opus-5-6"
 fi
 
 echo "[agy-cascade] Active Pool: ${SELECTED_POOL} (${SELECTED_MODEL}) in ${WORK_DIR}" >&2

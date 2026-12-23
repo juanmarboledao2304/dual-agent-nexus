@@ -15,9 +15,9 @@ flowchart TD
 
     subgraph Waterfall["<b>3-Pool Waterfall Strategy</b>"]
         direction TB
-        Pool1["<b>Pool 1: agy-claude (Google Quota)</b><br/>Claude Opus 5.5 (High Med) Sonnet 5.5 GPT-OSS 120B"]
-        Pool2["<b>Pool 2: agy-gemini (Google Quota)</b><br/>Gemini 4 Argon Ultra Gemini Pro Gemini 3.8 Flash (High Med)"]
-        Pool3["<b>Pool 3: claude-direct (Anthropic Direct Quota)</b><br/>Direct Claude Opus 4.6 Sonnet 4.6 Fallback"]
+        Pool1["<b>Pool 1: agy-claude (Google Quota)</b><br/>Claude Opus 5.5 (High Medium) Sonnet 5.5"]
+        Pool2["<b>Pool 2: agy-gemini (Google Quota)</b><br/>Gemini 4 Carbon Gemini 4 Neon Gemini Helium (High Medium)"]
+        Pool3["<b>Pool 3: claude-direct (Anthropic Direct Quota)</b><br/>Direct Claude Opus 5.6 Sonnet 5.6 Fallback"]
 
         Pool1 -->|"Exit 10 (Quota Cooldown: 30m)"| Pool2
         Pool2 -->|"Exit 10 (Quota Cooldown: 30m)"| Pool3
@@ -30,11 +30,11 @@ flowchart TD
 ```
 
 ### 1. Pool 1: `agy-claude` (Google Subscription)
-- **Models:** Claude Opus 5.5 Thinking (`heavy`, Electric Fuchsia `#d946ef`), Claude Sonnet 5.5 Thinking (`standard`, Neon Indigo `#6366f1`), GPT-OSS 120B Medium.
+- **Models:** Claude Opus 5.5 High (`heavy`, Electric Fuchsia `#d946ef`), Claude Sonnet 5.5 High (`standard`, Neon Indigo `#6366f1`).
 - **Priority:** First choice for high-reasoning, heavy refactoring, or algorithmic work routed through Google quota.
 
 ### 2. Pool 2: `agy-gemini` (Google Subscription)
-- **Models:** Gemini 4 Argon Ultra (`heavy`, Amber `#f59e0b`), Gemini Pro, Gemini 3.8 Flash High (`light`, Cyan `#06b6d4`).
+- **Models:** Gemini 4 Carbon (`heavy`, Graphite `#334155`), Gemini 4 Neon (`heavy`, Fuchsia `#d946ef`), Gemini Helium High (`light`, Sky `#38bdf8`).
 - **Priority:** Automatic failover upon Pool 1 quota depletion (Exit Code `10`), or primary choice for rapid iteration and parallel internal subagent fan-out.
 
 ### 3. Pool 3: `claude-direct` (Anthropic Subscription)

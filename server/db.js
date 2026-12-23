@@ -653,11 +653,16 @@ const DEFAULT_PRICING = [
   // calculateCost() in routes/pricing.js sorts rules by pattern length
   // descending, so the more specific 5-1 rule wins for 5.1 while plain
   // "claude-fable-5" still lands on the 5 rule.
+  // 5.2 and 5.6 rows (2026-12-22): same reason, each needs its own pattern or it inherits the
+  // 5 rate card.
+  ["claude-fable-5-2%", "Claude Fable 5.2", 8, 40, 0.2, 10, 16, 16, 80],
+  ["claude-mythos-5-2%", "Claude Mythos 5.2", 8, 40, 0.2, 10, 16, 16, 80],
   ["claude-fable-5-1%", "Claude Fable 5.1", 10, 50, 0.25, 12.5, 20, 0, 0],
   ["claude-mythos-5-1%", "Claude Mythos 5.1", 10, 50, 0.25, 12.5, 20, 0, 0],
   ["claude-fable-5%", "Claude Fable 5", 10, 50, 1, 12.5, 20, 0, 0],
   ["claude-mythos-5%", "Claude Mythos 5", 10, 50, 1, 12.5, 20, 0, 0],
-  // Opus family (Fast mode is available only on Opus 5.5, 5 and 4.8).
+  // Opus family (Fast mode is available only on Opus 5.6, 5.5, 5 and 4.8).
+  ["claude-opus-5-6%", "Claude Opus 5.6", 4, 20, 0.2, 5, 8, 8, 40],
   // claude-opus-5-5: $4/$20 input/output, $0.20 cache read (0.05x input, not the
   // standard 0.1x), $5 5m cache write, $8 1h cache write; Fast mode $8/$40. It
   // needs its own pattern: `claude-opus-5%` also LIKE-matches "claude-opus-5-5",
@@ -689,6 +694,7 @@ const DEFAULT_PRICING = [
   // it gets its own row: `claude-sonnet-5%` also LIKE-matches
   // "claude-sonnet-5-5", so without one Sonnet 5.5 usage is labelled as Sonnet 5
   // and silently follows every Sonnet 5 edit, intro stamp and rate correction.
+  ["claude-sonnet-5-6%", "Claude Sonnet 5.6", 2, 10, 0.1, 2.5, 4, 0, 0],
   ["claude-sonnet-5-5%", "Claude Sonnet 5.5", 2, 10, 0.2, 2.5, 4, 0, 0],
   ["claude-sonnet-5%", "Claude Sonnet 5", 2, 10, 0.2, 2.5, 4, 0, 0],
   ["claude-sonnet-4-6%", "Claude Sonnet 4.6", 3, 15, 0.3, 3.75, 6, 0, 0],
@@ -697,6 +703,9 @@ const DEFAULT_PRICING = [
   ["claude-3-7-sonnet%", "Claude Sonnet 3.7", 3, 15, 0.3, 3.75, 6, 0, 0],
   ["claude-3-5-sonnet%", "Claude Sonnet 3.5", 3, 15, 0.3, 3.75, 6, 0, 0],
   // Haiku family
+  // Haiku 5.5 is $0.10/$0.50 for prompts up to 100K tokens and 5x that above. This table has one
+  // rate per model, so usage with longer prompts is under-reported.
+  ["claude-haiku-5-5%", "Claude Haiku 5.5", 0.1, 0.5, 0.01, 0.125, 0.2, 0, 0],
   ["claude-haiku-4-5%", "Claude Haiku 4.5", 1, 5, 0.1, 1.25, 2, 0, 0],
   ["claude-3-5-haiku%", "Claude Haiku 3.5", 0.8, 4, 0.08, 1, 1.6, 0, 0],
   ["claude-3-haiku%", "Claude Haiku 3", 0.25, 1.25, 0.03, 0.3, 0.5, 0, 0],
@@ -705,7 +714,7 @@ const DEFAULT_PRICING = [
 ];
 
 // OpenAI rates: https://developers.openai.com/api/docs/pricing (2026-09-15;
-// GPT-6 Sol and Luna added 2026-09-29).
+// GPT-6 Sol and Luna added 2026-09-29; GPT-6.1 to 6.3 added 2026-12-22).
 // GPT-5.6 Sol uses the currently published promotional rates; do not guess a future cutoff.
 // OpenAI pricing supplied for Codex support. Only models for which the supplied
 // rate card publishes a long-context column receive long rates; unsupported
@@ -719,6 +728,29 @@ const gptRate = (pattern, name, short, fast = [0, 0, 0, 0], long = [0, 0, 0, 0])
   ...fast,
 ];
 const DEFAULT_GPT_PRICING = [
+  gptRate(
+    "gpt-6.3-astra%",
+    "GPT-6.3 Astra",
+    [8, 0.4, 10, 40],
+    [16, 0.8, 20, 80],
+    [16, 0.8, 20, 60]
+  ),
+  gptRate(
+    "gpt-6.2-astra%",
+    "GPT-6.2 Astra",
+    [8, 0.4, 10, 40],
+    [16, 0.8, 20, 80],
+    [16, 0.8, 20, 60]
+  ),
+  gptRate("gpt-6.2-sol%", "GPT-6.2 Sol", [2, 0.1, 2.5, 10], [4, 0.2, 5, 20], [4, 0.2, 5, 15]),
+  gptRate("gpt-6.1-sol%", "GPT-6.1 Sol", [2, 0.1, 2.5, 10], [4, 0.2, 5, 20], [4, 0.2, 5, 15]),
+  gptRate(
+    "gpt-6.1-terra%",
+    "GPT-6.1 Terra",
+    [1, 0.05, 1.25, 5],
+    [2, 0.1, 2.5, 10],
+    [2, 0.1, 2.5, 7.5]
+  ),
   // GPT-6 Astra has a distinct API rate card. Keep it ahead of the broader
   // gpt-5 patterns so Codex rollout records are priced rather than reported
   // as unpriced usage.
@@ -858,6 +890,11 @@ seedCursorPricing();
 // Fast requests have their own short AND long rate cards. Explicit published
 // values avoid applying a guessed multiplier to unsupported model/tier pairs.
 const GPT_FAST_LONG_RATES = {
+  "gpt-6.3-astra%": [32, 1.6, 40, 120],
+  "gpt-6.2-astra%": [32, 1.6, 40, 120],
+  "gpt-6.2-sol%": [8, 0.4, 10, 30],
+  "gpt-6.1-sol%": [8, 0.4, 10, 30],
+  "gpt-6.1-terra%": [4, 0.2, 5, 15],
   "gpt-6-astra%": [40, 4, 50, 150],
   "gpt-6-sol%": [8, 0.8, 10, 30],
   "gpt-6-luna%": [0.4, 0.04, 0.5, 1.5],

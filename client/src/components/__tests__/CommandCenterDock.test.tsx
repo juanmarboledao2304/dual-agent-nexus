@@ -44,7 +44,7 @@ describe("CommandCenterDock quick presets", () => {
     renderDock();
     fireEvent.click(screen.getByRole("button", { name: "Haiku Fast Explore" }));
 
-    expect(screen.getByLabelText("Model Override")).toHaveValue("claude-haiku-4-5");
+    expect(screen.getByLabelText("Model Override")).toHaveValue("claude-haiku-5-5");
     const prompt = screen.getByPlaceholderText(/Dispatch via agy-cascade/) as HTMLTextAreaElement;
     expect(prompt.value).toMatch(/^Explore \(read-only/);
     expect(api.dispatch.start).not.toHaveBeenCalled();
@@ -54,14 +54,14 @@ describe("CommandCenterDock quick presets", () => {
     renderDock();
     fireEvent.click(screen.getByRole("button", { name: "Expand" }));
     fireEvent.click(screen.getByRole("button", { name: /3-Unit Fan-Out \+ DIGEST/ }));
-    expect(screen.getByLabelText("Model Override")).toHaveValue("claude-opus-5-5-thinking");
+    expect(screen.getByLabelText("Model Override")).toHaveValue("claude-opus-5-5-high");
     expect(screen.getByRole("button", { name: /3-Unit Fan-Out \+ DIGEST/ })).toHaveAttribute(
       "aria-pressed",
       "true"
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Git Checkpoint \+ Diff Audit/ }));
-    expect(screen.getByLabelText("Model Override")).toHaveValue("claude-sonnet-4-6");
+    expect(screen.getByLabelText("Model Override")).toHaveValue("claude-sonnet-5-6");
   });
 
   it("renders no emoji in either dock state", () => {

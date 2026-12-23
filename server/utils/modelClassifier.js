@@ -44,6 +44,9 @@ const CONTEXT_WINDOWS = {
   },
 };
 
+// Ids exactly as `agy models` lists them (2026-12-22). Antigravity still serves the 5.5 Claude
+// generation; Argon, Gemini Pro and 3.8 Flash are Enterprise-only there now, so they still
+// classify and render but are no longer defaults.
 const DEFAULT_CASCADE_MODELS = [
   {
     pool: "agy-claude",
@@ -56,8 +59,8 @@ const DEFAULT_CASCADE_MODELS = [
   {
     pool: "agy-claude",
     provider: "agy-claude",
-    model: "claude-opus-5-5-med",
-    label: "Opus 5.5 Med",
+    model: "claude-opus-5-5-medium",
+    label: "Opus 5.5 Medium",
     tier: "heavy",
     effort: "medium",
   },
@@ -70,14 +73,6 @@ const DEFAULT_CASCADE_MODELS = [
     effort: "high",
   },
   {
-    pool: "agy-claude",
-    provider: "agy-claude",
-    model: "gpt-oss-120b",
-    label: "GPT-OSS 120B",
-    tier: "standard",
-    effort: "medium",
-  },
-  {
     pool: "agy-gemini",
     provider: "antigravity",
     model: "gemini-4-carbon-high",
@@ -88,10 +83,10 @@ const DEFAULT_CASCADE_MODELS = [
   {
     pool: "agy-gemini",
     provider: "antigravity",
-    model: "gemini-4-argon-high",
-    label: "Gemini 4 Argon High",
+    model: "gemini-4-neon-xhigh",
+    label: "Gemini 4 Neon XHigh",
     tier: "heavy",
-    effort: "high",
+    effort: "max",
   },
   {
     pool: "agy-gemini",
@@ -104,10 +99,26 @@ const DEFAULT_CASCADE_MODELS = [
   {
     pool: "agy-gemini",
     provider: "antigravity",
-    model: "gemini-3-pro",
-    label: "Gemini Pro",
-    tier: "standard",
+    model: "gemini-helium-high",
+    label: "Gemini Helium High",
+    tier: "light",
+    effort: "high",
+  },
+  {
+    pool: "agy-gemini",
+    provider: "antigravity",
+    model: "gemini-helium-medium",
+    label: "Gemini Helium Medium",
+    tier: "light",
     effort: "medium",
+  },
+  {
+    pool: "agy-gemini",
+    provider: "antigravity",
+    model: "gemini-helium-low",
+    label: "Gemini Helium Low",
+    tier: "light",
+    effort: "low",
   },
   {
     pool: "agy-gemini",
@@ -116,22 +127,6 @@ const DEFAULT_CASCADE_MODELS = [
     label: "Gemini 4 Hydrogen High",
     tier: "light",
     effort: "high",
-  },
-  {
-    pool: "agy-gemini",
-    provider: "antigravity",
-    model: "gemini-4-hydrogen-med",
-    label: "Gemini 4 Hydrogen Med",
-    tier: "light",
-    effort: "medium",
-  },
-  {
-    pool: "agy-gemini",
-    provider: "antigravity",
-    model: "gemini-4-hydrogen-low",
-    label: "Gemini 4 Hydrogen Low",
-    tier: "light",
-    effort: "low",
   },
 ];
 
@@ -159,12 +154,15 @@ function normalizeProvider(provider, model = "", source = "") {
   }
 
   // An explicit Claude provider is the Anthropic direct subscription (Pool 3), whatever the
-  // model: Claude Code itself runs Opus/Sonnet 5.5 directly, and Claude Code hooks always
+  // model: Claude Code itself runs Opus/Sonnet 5.6 directly, and Claude Code hooks always
   // report provider "claude". Model-based Pool 1 inference below only applies when the
   // provider is missing or is Antigravity.
   if (p === "claude" || p === "claude-direct") {
     return "claude";
   }
+
+  // The 5.6 generation is not served by Antigravity, so a row without a provider is Claude Direct.
+  if (!p && !s && /(opus|sonnet)[- ]5[-.]6/.test(m)) return "claude";
 
   // Models specific to Pool 1 (Antigravity's Claude / GPT-OSS pool)
   if (
@@ -213,6 +211,7 @@ function normalizeProvider(provider, model = "", source = "") {
     m.includes("argon") ||
     m.includes("neon") ||
     m.includes("hydrogen") ||
+    m.includes("helium") ||
     m.includes("3.8-flash") ||
     m.includes("flash") ||
     m.includes("ultra")
@@ -224,6 +223,7 @@ function normalizeProvider(provider, model = "", source = "") {
 
   if (p === "codex" || s.includes("codex")) return "codex";
   if (p === "cursor" || s.includes("cursor")) return "cursor";
+  if (/gpt-\d/.test(m)) return "codex";
   return "claude";
 }
 
@@ -379,7 +379,7 @@ function classifyModelAndEffort(input = {}) {
     type: input.type || (isSubagent ? "subagent" : "main"),
   });
 
-  // Pool 1: agy-claude (Claude Opus 5.5 High/Med -> Sonnet 5.5 High -> GPT-OSS 120B inside Antigravity)
+  // Pool 1: agy-claude (Claude Opus 5.5 High/Med -> Sonnet 5.5 High inside Antigravity; GPT-OSS 120B still classifies)
   if (provider === "agy-claude") {
     if (m.includes("fable")) {
       const resolvedModel = rawModel || "claude-fable-5-2";
@@ -439,12 +439,14 @@ function classifyModelAndEffort(input = {}) {
   }
 
   // Pool 2: agy-gemini / antigravity
-  // (Gemini 4 Carbon flagship / Gemini 4 Argon -> Gemini 4 Neon -> Gemini Pro -> Gemini 4 Hydrogen High/Med/Low).
+  // (Gemini 4 Carbon flagship -> Gemini 4 Neon -> Gemini Helium High/Medium/Low -> Gemini 4 Hydrogen).
+  // Gemini Helium replaced Gemini 4 Hydrogen as the basic worker (2026-12-18).
   // Gemini 4 Hydrogen replaced Gemini 3.8 Flash as the basic worker (2026-11-16); "flash" is kept
   // as a legacy alias so older model strings still classify.
   if (provider === "antigravity") {
     const isLightModel =
       m.includes("hydrogen") ||
+      m.includes("helium") ||
       m.includes("3.8-flash") ||
       m.includes("flash") ||
       m.includes("lite") ||
@@ -473,7 +475,7 @@ function classifyModelAndEffort(input = {}) {
         !m.includes("ultra") &&
         !m.includes("carbon"))
     ) {
-      const resolvedModel = rawModel || "gemini-4-hydrogen";
+      const resolvedModel = rawModel || "gemini-helium";
       return {
         provider: "antigravity",
         pool: "agy-gemini",
@@ -486,7 +488,7 @@ function classifyModelAndEffort(input = {}) {
     }
 
     if (isHeavyModel) {
-      const resolvedModel = rawModel || "gemini-4-argon";
+      const resolvedModel = rawModel || "gemini-4-carbon";
       return {
         provider: "antigravity",
         pool: "agy-gemini",
@@ -506,6 +508,21 @@ function classifyModelAndEffort(input = {}) {
       model: resolvedModel,
       model_short: formatModelShortName(resolvedModel, "antigravity", "standard"),
       model_tier: "standard",
+      effort: explicitEffort || "medium",
+      subagent_role,
+    };
+  }
+
+  // OpenAI Codex: GPT-6.x names carry the tier (Astra heavy, Sol/Terra standard, Luna light).
+  const gptFamily = provider === "codex" ? m.match(/astra|sol|terra|luna/) : null;
+  if (gptFamily) {
+    const tier = { astra: "heavy", luna: "light" }[gptFamily[0]] || "standard";
+    return {
+      provider,
+      pool,
+      model: rawModel,
+      model_short: formatModelShortName(rawModel, provider, tier),
+      model_tier: tier,
       effort: explicitEffort || "medium",
       subagent_role,
     };
@@ -551,7 +568,7 @@ function classifyModelAndEffort(input = {}) {
     isExploreDispatch ||
     (explicitEffort === "low" && !m.includes("opus") && !m.includes("sonnet"))
   ) {
-    const resolvedModel = rawModel || "claude-haiku-4-5";
+    const resolvedModel = rawModel || "claude-haiku-5-5";
     return {
       provider,
       pool,
@@ -564,7 +581,7 @@ function classifyModelAndEffort(input = {}) {
   }
 
   if (m.includes("opus") || explicitEffort === "high" || explicitEffort === "max") {
-    const resolvedModel = rawModel || "claude-opus-4-6";
+    const resolvedModel = rawModel || "claude-opus-5-6";
     return {
       provider,
       pool,
@@ -577,7 +594,7 @@ function classifyModelAndEffort(input = {}) {
   }
 
   // Default Claude Sonnet -> standard, medium
-  const resolvedModel = rawModel || "claude-sonnet-4-6";
+  const resolvedModel = rawModel || "claude-sonnet-5-6";
   return {
     provider,
     pool,
@@ -587,6 +604,34 @@ function classifyModelAndEffort(input = {}) {
     effort: explicitEffort || "medium",
     subagent_role,
   };
+}
+
+/**
+ * Badge label for a versioned Claude family, read from the model id, so new releases show their
+ * real version without a code change ("claude-opus-5-6" -> "Opus 5.6"). Date suffixes are ignored.
+ * @param {string} m Lowercased model id.
+ * @param {string} family Lowercase family name, e.g. "opus".
+ * @param {string} fallback Version used when the id carries none.
+ * @returns {string}
+ */
+function versionedLabel(m, family, fallback) {
+  const found =
+    m.match(new RegExp(`${family}[-_ ](\\d{1,2})(?:[-.](\\d{1,2}))?(?!\\d)`)) ||
+    m.match(new RegExp(`(\\d{1,2})(?:[-.](\\d{1,2}))?[-_ ]${family}`));
+  const version = found ? [found[1], found[2]].filter(Boolean).join(".") : fallback;
+  return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${version}`;
+}
+
+/**
+ * Badge label for an OpenAI GPT model ("gpt-6.3-astra" -> "GPT-6.3 Astra"), or null for others.
+ * @param {string} m Lowercased model id.
+ * @returns {string | null}
+ */
+function gptLabel(m) {
+  const found = m.match(/gpt[- ](\d+(?:\.\d+)?)(?:[- ](astra|sol|terra|luna))?/);
+  if (!found) return null;
+  const name = found[2] ? ` ${found[2].charAt(0).toUpperCase()}${found[2].slice(1)}` : "";
+  return `GPT-${found[1]}${name}`;
 }
 
 /**
@@ -602,23 +647,14 @@ function formatModelShortName(model = "", provider = "claude", modelTier = "stan
     .trim();
   const p = String(provider || "claude").toLowerCase();
 
-  if (m.includes("fable")) {
-    return "Fable 5.2";
-  }
-  if (m.includes("mythos")) {
-    return "Mythos 5.2";
-  }
+  if (m.includes("fable")) return versionedLabel(m, "fable", "5.2");
+  if (m.includes("mythos")) return versionedLabel(m, "mythos", "5.2");
 
   if (p === "agy-claude") {
     if (m.includes("gpt-oss") || m.includes("120b")) return "GPT-OSS 120B";
-    if (m.includes("opus")) {
-      if (m.includes("5-5") || m.includes("5.5")) return "Opus 5.5";
-      return "Opus 5.5";
-    }
-    if (m.includes("sonnet")) {
-      if (m.includes("5-5") || m.includes("5.5")) return "Sonnet 5.5";
-      return "Sonnet 5.5";
-    }
+    // Antigravity still serves the 5.5 generation, so that is the fallback here.
+    if (m.includes("opus")) return versionedLabel(m, "opus", "5.5");
+    if (m.includes("sonnet")) return versionedLabel(m, "sonnet", "5.5");
     return modelTier === "heavy" ? "Opus 5.5" : "Sonnet 5.5";
   }
 
@@ -626,6 +662,7 @@ function formatModelShortName(model = "", provider = "claude", modelTier = "stan
     if (m.includes("carbon")) return "Gemini 4 Carbon";
     if (m.includes("argon")) return "Gemini 4 Argon";
     if (m.includes("neon")) return "Gemini 4 Neon";
+    if (m.includes("helium")) return "Gemini Helium";
     if (m.includes("hydrogen")) return "Gemini 4 Hydrogen";
     if (m.includes("gemini-4") || m.includes("gemini 4")) return "Gemini 4";
     if (m.includes("ultra")) return "Gemini Ultra";
@@ -634,32 +671,21 @@ function formatModelShortName(model = "", provider = "claude", modelTier = "stan
     if (m.includes("flash")) return "3.8 Flash";
     if (m.includes("pro")) return "Gemini Pro";
     if (m.includes("flow")) return "Agy Flow";
-    if (modelTier === "heavy") return "Gemini 4 Argon";
-    if (modelTier === "light") return "Gemini 4 Hydrogen";
+    if (modelTier === "heavy") return "Gemini 4 Carbon";
+    if (modelTier === "light") return "Gemini Helium";
     return "Gemini Pro";
   }
 
-  if (m.includes("opus")) {
-    if (m.includes("5-5") || m.includes("5.5")) return "Opus 5.5";
-    if (m.includes("4-6") || m.includes("4.6")) return "Opus 4.6";
-    if (m.includes("4-5") || m.includes("4.5")) return "Opus 4.5";
-    return "Opus 4.6";
-  }
-  if (m.includes("haiku")) {
-    if (m.includes("4-5") || m.includes("4.5")) return "Haiku 4.5";
-    if (m.includes("3-5") || m.includes("3.5")) return "Haiku 3.5";
-    return "Haiku 4.5";
-  }
-  if (m.includes("sonnet")) {
-    if (m.includes("5-5") || m.includes("5.5")) return "Sonnet 5.5";
-    if (m.includes("4-6") || m.includes("4.6")) return "Sonnet 4.6";
-    if (m.includes("4-5") || m.includes("4.5")) return "Sonnet 4.5";
-    return "Sonnet 4.6";
-  }
+  const gpt = gptLabel(m);
+  if (gpt) return gpt;
 
-  if (modelTier === "heavy") return "Opus 4.6";
-  if (modelTier === "light") return "Haiku 4.5";
-  return "Sonnet 4.6";
+  if (m.includes("opus")) return versionedLabel(m, "opus", "5.6");
+  if (m.includes("haiku")) return versionedLabel(m, "haiku", "5.5");
+  if (m.includes("sonnet")) return versionedLabel(m, "sonnet", "5.6");
+
+  if (modelTier === "heavy") return "Opus 5.6";
+  if (modelTier === "light") return "Haiku 5.5";
+  return "Sonnet 5.6";
 }
 
 /**

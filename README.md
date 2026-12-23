@@ -111,7 +111,7 @@ Quota first, analytics second:
 
 - **Waterfall:** each pool's state and cooldown, and what digests saved.
 - **Claude Direct:** 5-hour window, time to empty, burn rate, cache efficiency, input/output/cache tokens, subagents by effort.
-- **Antigravity:** session tokens, flow credits, context bandwidth, request and token burn, Hydrogen : Pro mix.
+- **Antigravity:** session tokens, flow credits, context bandwidth, request and token burn, Helium : Pro mix.
 - **Digest return:** tokens kept off Claude Direct and the share of the 5-hour window they represent.
 - **Analytics:** 52-week activity heatmap, daily cost, cost by model and weekday, token, productivity, and workflow analytics.
 
@@ -149,8 +149,8 @@ Colour always means something, and status never relies on colour alone.
 | Meaning | Ink | Where you see it |
 | --- | --- | --- |
 | **Claude Direct** (Anthropic subscription, pool 3) | Vermilion | Pool dots, the fuel gauge, the thin left edge of agent rows, timeline bars |
-| **Antigravity Claude** (Google-paid Opus / Sonnet / GPT-OSS, pool 1) | Violet | Same forms |
-| **Antigravity Gemini** (Google-paid Carbon / Argon / Neon / Hydrogen, pool 2) | Cyan | Same forms |
+| **Antigravity Claude** (Google-paid Opus / Sonnet, pool 1) | Violet | Same forms |
+| **Antigravity Gemini** (Google-paid Carbon / Neon / Helium / Hydrogen, pool 2) | Cyan | Same forms |
 | **Needs you** | Paper (inverted) | Slips on Command, the bell badge, the Board's first column |
 | Working / Waiting / Error / Done | Green / Amber / Coral / Grey | A dot plus the word |
 
@@ -166,9 +166,9 @@ flowchart TD
   L1 -->|"agy-cascade --yolo"| Bridge["<b>Level 2: Bridge</b><br/>agy-cascade waterfall"]
   subgraph Waterfall["<b>Pools, in order</b>"]
     direction TB
-    Pool1["<b>Pool 1: agy-claude</b> (Google)<br/>Opus 5.5, Sonnet 5.5, GPT-OSS 120B"]
-    Pool2["<b>Pool 2: agy-gemini</b> (Google)<br/>Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, Gemini Pro, Gemini 4 Hydrogen"]
-    Pool3["<b>Pool 3: claude-direct</b> (Anthropic)<br/>Conductor and final fallback"]
+    Pool1["<b>Pool 1: agy-claude</b> (Google)<br/>Opus 5.5, Sonnet 5.5"]
+    Pool2["<b>Pool 2: agy-gemini</b> (Google)<br/>Gemini 4 Carbon, Gemini 4 Neon, Gemini Helium, Gemini 4 Hydrogen"]
+    Pool3["<b>Pool 3: claude-direct</b> (Anthropic)<br/>Opus 5.6, Sonnet 5.6, Haiku 5.5<br/>Conductor and final fallback"]
     Pool1 -->|"exit 10, 30 min cooldown"| Pool2
     Pool2 -->|"exit 10, 30 min cooldown"| Pool3
   end
@@ -179,6 +179,21 @@ flowchart TD
 ```
 
 Work pours from pool 1 to pool 3; Claude Direct is the pool to protect. Cooldowns are tracked from `~/.cache/agy-cascade/<pool>.exhausted` and pushed live over WebSocket (`cascade:status`). The [`contrib/agy-cascade`](./contrib/agy-cascade/) kit has the reference script, a ready-to-paste `CLAUDE.md` snippet, and the full manual.
+
+---
+
+### Model roster (December 2026)
+
+Every model has its own 8-bit character, and badges read the version from the model id.
+
+| Family | Current models |
+| --- | --- |
+| **Claude** (direct) | Fable 5.2, Mythos 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5 |
+| **OpenAI Codex** | GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna |
+| **Antigravity Gemini** | Gemini 4 Carbon, Gemini 4 Neon, Gemini Helium, Gemini 4 Hydrogen |
+| **Antigravity Claude** | Opus 5.5, Sonnet 5.5 (Antigravity does not serve 5.6 yet) |
+
+Older models already in your history keep their names, characters, and prices.
 
 ---
 
